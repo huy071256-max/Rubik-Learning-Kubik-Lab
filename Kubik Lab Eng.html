@@ -1,0 +1,2790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KUBIK.LAB — 3x3 Rubik's Cube Studio</title>
+<style>
+  /* ================= DESIGN SYSTEM: DIETER RAMS / TEENAGE ENGINEERING ================= */
+  :root {
+    --bg: #0f1114;
+    --bg-grid: #171b21;
+    --surface: #161a1f;
+    --surface-2: #1e232a;
+    --surface-hover: #252b34;
+    --border: #2b323b;
+    --border-strong: #3d4653;
+    --ink: #e6ebf0;
+    --ink-2: #8b95a1;
+    --ink-3: #5d6672;
+    --accent: #e85d22;
+    --accent-soft: #2d1b14;
+    --ok: #2eb872;
+    --ok-soft: #13281e;
+    --warn: #e5a92a;
+    --warn-soft: #2b2312;
+    --danger: #e04f5f;
+    --danger-soft: #2d1619;
+    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --top-h: 48px;
+    --radius: 2px;
+  }
+
+  [data-theme="light"] {
+    --bg: #f2f1ed;
+    --bg-grid: #e3e1da;
+    --surface: #ffffff;
+    --surface-2: #f7f6f2;
+    --surface-hover: #eceae3;
+    --border: #d0cfc9;
+    --border-strong: #b4b2a8;
+    --ink: #1a1d21;
+    --ink-2: #5a6068;
+    --ink-3: #8c9198;
+    --accent: #d94e14;
+    --accent-soft: #fcece5;
+    --ok: #1f8a52;
+    --ok-soft: #e6f5ed;
+    --warn: #b7790c;
+    --warn-soft: #fcf3e1;
+    --danger: #c63645;
+    --danger-soft: #fae8ea;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    font-family: var(--font-ui);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  button, select, input, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 1px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+  /* ================= SHELL ================= */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  /* Top Instrument Bar */
+  .topbar {
+    height: var(--top-h);
+    min-height: var(--top-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 10px;
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .brand-icon {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    padding: 2px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+  }
+  .brand-icon span { background: var(--border-strong); }
+  .brand-icon span.o { background: var(--accent); }
+  .brand-icon span.w { background: var(--ink); }
+  .brand-name {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+
+  .mode-tabs {
+    display: flex;
+    height: 100%;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .mode-tab {
+    height: 100%;
+    border: none;
+    background: transparent;
+    padding: 0 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+    border-right: 1px solid transparent;
+    border-left: 1px solid transparent;
+    transition: color 0.12s, background 0.12s;
+  }
+  .mode-tab:hover { color: var(--ink); background: var(--surface-2); }
+  .mode-tab.active {
+    color: var(--ink);
+    background: var(--bg);
+    border-left-color: var(--border);
+    border-right-color: var(--border);
+  }
+  .mode-tab.active::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  .btn:active { transform: translateY(1px); }
+  .btn-icon { width: 28px; padding: 0; }
+  .btn-sm { height: 24px; padding: 0 7px; font-size: 10.5px; }
+  .btn-accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-accent:hover { background: #cf4f19; border-color: #cf4f19; }
+  .btn-on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-ok {
+    background: var(--ok-soft);
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+
+  .sel {
+    height: 28px;
+    padding: 0 7px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .sel:hover { border-color: var(--border-strong); }
+
+  /* ================= MAIN SPLIT WORKBENCH ================= */
+  .workbench {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 390px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Left/Center 3D Viewport Column */
+  .viewport-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+
+  .canvas-wrap {
+    flex: 1;
+    position: relative;
+    min-height: 280px;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--bg-grid) 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  #cubeCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  #cubeCanvas:active { cursor: grabbing; }
+
+  /* Telemetry overlay top-left */
+  .hud-tl {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .hud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-2);
+    letter-spacing: 0.04em;
+  }
+  .hud-chip strong { color: var(--ink); font-weight: 700; }
+  .hud-chip.solved { border-color: var(--ok); color: var(--ok); background: var(--ok-soft); }
+  .hud-chip.snap {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+    transition: opacity 0.2s;
+  }
+
+  /* Scramble bar top-right */
+  .hud-tr {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    max-width: 56%;
+    z-index: 6;
+  }
+  .scramble-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .scramble-readout {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink);
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  /* Bottom-center playback transport bar */
+  .transport-bar {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    z-index: 6;
+    max-width: 96%;
+    overflow-x: auto;
+  }
+
+  /* Active Step Explanation strip below canvas */
+  .step-strip {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 76px;
+  }
+  .step-strip-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .alg-tokens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .alg-tok {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .alg-tok:hover { border-color: var(--ink-2); }
+  .alg-tok.done { opacity: 0.4; text-decoration: line-through; }
+  .alg-tok.cur {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .step-explain-text {
+    font-size: 12px;
+    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .step-explain-text strong { color: var(--ink); }
+
+  /* Quick Notation Bar */
+  .notation-bar {
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    padding: 5px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    justify-content: center;
+  }
+  .mv-btn {
+    min-width: 28px;
+    height: 23px;
+    padding: 0 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .mv-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mv-btn.prime { color: var(--ink-2); }
+  .mv-btn.rot { border-style: dashed; color: var(--warn); }
+
+  /* ================= RIGHT INSPECTOR PANEL ================= */
+  .inspector {
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .inspector-head {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+  .inspector-title {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+    text-transform: uppercase;
+  }
+  .inspector-body {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .sec {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 5px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--ink-2);
+    text-transform: uppercase;
+  }
+  .tag.accent { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .tag.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .tag.warn { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+
+  /* Curriculum Tree */
+  .method-bar {
+    display: flex;
+    gap: 3px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .stage-group {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  .stage-head {
+    width: 100%;
+    padding: 7px 10px;
+    background: var(--surface-2);
+    border: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .stage-head:hover { background: var(--surface-hover); }
+  .case-row {
+    width: 100%;
+    padding: 6px 10px;
+    border: none;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 11.5px;
+    color: var(--ink);
+  }
+  .case-row:hover { background: var(--surface-hover); }
+  .case-row.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .case-check {
+    width: 13px;
+    height: 13px;
+    border: 1px solid var(--border-strong);
+    border-radius: 1px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    flex-shrink: 0;
+  }
+  .case-check.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+  .svg-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .step-card {
+    padding: 7px 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--border-strong);
+    border-radius: var(--radius);
+    margin-bottom: 5px;
+  }
+  .step-card.active { border-left-color: var(--accent); background: var(--accent-soft); }
+
+  /* Skins */
+  .skin-card {
+    padding: 8px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 5px;
+    cursor: pointer;
+  }
+  .skin-card:hover { border-color: var(--border-strong); }
+  .skin-card.active { border-color: var(--accent); background: var(--accent-soft); }
+
+  .slider-row {
+    display: grid;
+    grid-template-columns: 118px 1fr 34px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    margin-bottom: 7px;
+  }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  /* Timer */
+  .timer-pad {
+    padding: 20px 12px;
+    text-align: center;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .timer-val {
+    font-family: var(--font-mono);
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+  }
+  .timer-val.hold { color: var(--warn); }
+  .timer-val.ready { color: var(--ok); }
+  .timer-sub { font-size: 11px; color: var(--ink-3); margin-top: 6px; font-family: var(--font-mono); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-cell {
+    padding: 7px 4px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-k { font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); }
+  .stat-v { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; margin-top: 2px; }
+
+  .solve-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .solve-tbl th {
+    text-align: left;
+    padding: 5px 8px;
+    font-size: 9px;
+    color: var(--ink-3);
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .solve-tbl td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Quiz */
+  .quiz-opt {
+    width: 100%;
+    padding: 9px 10px;
+    margin-bottom: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--ink-2); }
+  .quiz-opt.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+
+  /* Library Cards */
+  .lib-card {
+    padding: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 7px;
+  }
+
+  /* Modals */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: min(480px, 100%);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .modal-body { padding: 14px; font-size: 12px; }
+  .kbd {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    color: var(--ink);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    background: var(--ink);
+    color: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    z-index: 80;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s, transform 0.16s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Responsive */
+  @media (max-width: 980px) {
+    html, body { overflow: auto; height: auto; }
+    .app { height: auto; min-height: 100vh; overflow: visible; }
+    .workbench { grid-template-columns: 1fr; overflow: visible; }
+    .viewport-col { border-right: none; border-bottom: 1px solid var(--border); }
+    .canvas-wrap { height: 390px; }
+    .hud-tr { max-width: 65%; }
+  }
+  @media (max-width: 600px) {
+    .brand-name { display: none; }
+    .mode-tab { padding: 0 9px; font-size: 10px; }
+    .topbar { padding: 0 6px; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ================= TOP INSTRUMENT BAR ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <span class="o"></span><span class="w"></span><span></span>
+        <span class="w"></span><span class="o"></span><span class="w"></span>
+        <span></span><span class="w"></span><span class="o"></span>
+      </div>
+      <span class="brand-name">KUBIK.LAB</span>
+    </div>
+
+    <nav class="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-mode="train" onclick="setMode('train')">TRAIN</button>
+      <button class="mode-tab" data-mode="skins" onclick="setMode('skins')">SKINS</button>
+      <button class="mode-tab" data-mode="timer" onclick="setMode('timer')">TIMER</button>
+      <button class="mode-tab" data-mode="quiz" onclick="setMode('quiz')">QUIZ</button>
+      <button class="mode-tab" data-mode="library" onclick="setMode('library')">LIBRARY</button>
+    </nav>
+
+    <div class="top-controls">
+      <button class="btn btn-sm" id="btnXray" onclick="toggleXray()" title="Toggle X-Ray Magnetic Core (X)">X-RAY</button>
+      <select class="sel" id="maskSelect" onchange="setMask(this.value)" title="Piece Masking">
+        <option value="FULL">MASK: FULL</option>
+        <option value="CROSS">MASK: CROSS</option>
+        <option value="XCROSS">MASK: X-CROSS</option>
+        <option value="XXCROSS">MASK: XX-CROSS</option>
+        <option value="F2L">MASK: F2L</option>
+        <option value="OLL">MASK: OLL</option>
+        <option value="PLL">MASK: PLL</option>
+        <option value="ROUX_FB">MASK: ROUX FB</option>
+        <option value="ROUX_SB">MASK: ROUX SB</option>
+        <option value="CMLL">MASK: CMLL</option>
+        <option value="EOLINE">MASK: EOLINE</option>
+        <option value="CORNERS">MASK: CORNERS</option>
+        <option value="EDGES">MASK: EDGES</option>
+      </select>
+      <button class="btn btn-icon" id="btnKbdTurn" onclick="toggleKbdTurn()" title="Toggle Keyboard Turning (R/U/F/L/D/B)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+      </button>
+      <button class="btn btn-icon" id="btnSound" onclick="toggleSound()" title="Toggle Mechanical Audio">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+      <button class="btn btn-icon" id="btnTheme" onclick="toggleTheme()" title="Toggle Dark Graphite / Light Paper Theme">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+      </button>
+      <button class="btn btn-icon" onclick="openModal('shortcutsModal')" title="Keyboard Shortcuts">?</button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN WORKBENCH ================= -->
+  <main class="workbench">
+    <!-- LEFT/CENTER: 3D VIEWPORT -->
+    <section class="viewport-col">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="cubeCanvas"></canvas>
+
+        <!-- Minimal Telemetry HUD Top-Left -->
+        <div class="hud-tl">
+          <div class="hud-chip" id="hudStatus"><span>STATE:</span><strong id="hudStatusText">SOLVED</strong></div>
+          <div class="hud-chip">
+            <strong id="hudStage">CFOP / F2L</strong>
+            <span>|</span>
+            <span>MOVES:</span><strong id="hudMoves">0</strong>
+            <span>|</span>
+            <span>TPS:</span><strong id="hudTps">0.0</strong>
+          </div>
+          <div class="hud-chip" id="hudExtra" style="display:none;"></div>
+          <div class="hud-chip snap" id="hudSnap" style="opacity:0;">SNAP</div>
+        </div>
+
+        <!-- Scramble Bar Top-Right -->
+        <div class="hud-tr">
+          <div class="scramble-controls">
+            <select class="sel" id="scrambleMode" style="height:24px;" title="Scramble Mode">
+              <option value="wca">WCA Random 3x3</option>
+              <option value="cross">Cross Trainer (6-8)</option>
+              <option value="xcross">X-Cross / XX-Cross</option>
+              <option value="f2l">F2L Only</option>
+              <option value="ll">Last Layer (OLL+PLL)</option>
+              <option value="pll">PLL Only</option>
+              <option value="roux_fb">Roux FB + SB</option>
+              <option value="roux_lse">Roux LSE (&lt;M,U&gt;)</option>
+              <option value="zbll">ZBLL / COLL Ready</option>
+              <option value="zz">ZZ EOLine + Bad Edges</option>
+            </select>
+            <button class="btn btn-sm btn-accent" onclick="generateScramble()">Generate</button>
+            <button class="btn btn-sm" onclick="copyScramble()">Copy</button>
+            <button class="btn btn-sm" onclick="openModal('customAlgModal')">Custom</button>
+          </div>
+          <div class="scramble-readout" id="scrambleText">Ready — click Generate or select a case</div>
+        </div>
+
+        <!-- Playback Transport Bar Bottom-Center -->
+        <div class="transport-bar">
+          <button class="btn btn-sm" onclick="resetCubeSolved()" title="Reset to Solved">Reset</button>
+          <button class="btn btn-sm" onclick="undoMove()" title="Undo Last Move">Undo</button>
+          <button class="btn btn-sm" onclick="stepTransport(-1)" title="Step Backward (Left Arrow)">&lt;</button>
+          <button class="btn btn-sm btn-accent" id="btnPlayPause" onclick="togglePlayback()" title="Play / Pause (Space)">Play</button>
+          <button class="btn btn-sm" onclick="stepTransport(1)" title="Step Forward (Right Arrow)">&gt;</button>
+          <button class="btn btn-sm" onclick="showHint()" title="Show Hint Arrow (H)">Hint</button>
+          <button class="btn btn-sm" onclick="redoMove()" title="Redo Move">Redo</button>
+          <select class="sel" id="playSpeed" style="height:24px;width:60px;" title="Playback Speed">
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.75">1.75x</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Active Step Explanation & Trigger Strip -->
+      <div class="step-strip" id="stepStrip">
+        <div class="step-strip-top">
+          <div class="alg-tokens" id="stripTokens"></div>
+          <div style="display:flex;gap:4px;align-items:center;" id="stripTriggers"></div>
+        </div>
+        <div class="step-explain-text" id="stripExplain">
+          <strong>Tip:</strong> Drag any sticker to turn a layer. Drag the background to orbit. Double-click to reset camera. White on bottom (D), Green in front (F).
+        </div>
+      </div>
+
+      <!-- Compact Manual Turn Bar -->
+      <div class="notation-bar">
+        <button class="mv-btn" onclick="manualMove('U')">U</button>
+        <button class="mv-btn prime" onclick="manualMove('U\'')">U'</button>
+        <button class="mv-btn" onclick="manualMove('D')">D</button>
+        <button class="mv-btn prime" onclick="manualMove('D\'')">D'</button>
+        <button class="mv-btn" onclick="manualMove('R')">R</button>
+        <button class="mv-btn prime" onclick="manualMove('R\'')">R'</button>
+        <button class="mv-btn" onclick="manualMove('L')">L</button>
+        <button class="mv-btn prime" onclick="manualMove('L\'')">L'</button>
+        <button class="mv-btn" onclick="manualMove('F')">F</button>
+        <button class="mv-btn prime" onclick="manualMove('F\'')">F'</button>
+        <button class="mv-btn" onclick="manualMove('B')">B</button>
+        <button class="mv-btn prime" onclick="manualMove('B\'')">B'</button>
+        <button class="mv-btn" onclick="manualMove('M')">M</button>
+        <button class="mv-btn prime" onclick="manualMove('M\'')">M'</button>
+        <button class="mv-btn" onclick="manualMove('r')">r</button>
+        <button class="mv-btn prime" onclick="manualMove('r\'')">r'</button>
+        <button class="mv-btn" onclick="manualMove('f')">f</button>
+        <button class="mv-btn prime" onclick="manualMove('f\'')">f'</button>
+        <button class="mv-btn rot" onclick="manualMove('x')">x</button>
+        <button class="mv-btn rot" onclick="manualMove('y')">y</button>
+        <button class="mv-btn rot" onclick="manualMove('z')">z</button>
+      </div>
+    </section>
+
+    <!-- RIGHT INSPECTOR PANEL -->
+    <aside class="inspector">
+      <div class="inspector-head">
+        <span class="inspector-title" id="inspTitle">TRAIN / CURRICULUM</span>
+        <span class="tag accent" id="inspBadge">0/0 DONE</span>
+      </div>
+      <div class="inspector-body" id="inspBody"></div>
+    </aside>
+  </main>
+</div>
+
+<!-- ================= CUSTOM ALG MODAL ================= -->
+<div class="modal-bg" id="customAlgModal" onclick="if(event.target===this)closeModal('customAlgModal')">
+  <div class="modal">
+    <div class="inspector-head">
+      <span class="inspector-title">CUSTOM ALGORITHM / SCRAMBLE</span>
+      <button class="btn btn-sm" onclick="closeModal('customAlgModal')">Close</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--ink-2);margin-bottom:8px;">Enter any valid Singmaster notation sequence (supports U/D/R/L/F/B, wide r/Rw, slice M/E/S, rotations x/y/z, prime ', double 2).</p>
+      <input type="text" id="customAlgInput" placeholder="e.g. R U R' U' R' F R2 U' R' U' R U R' F'" style="width:100%;height:34px;padding:0 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-mono);font-size:12px;margin-bottom:10px;">
+      <div style="display:flex;gap:6px;justify-content:flex-end;">
+        <button class="btn" onclick="applyCustomAlg(true)">Apply Inverse (Setup)</button>
+        <button class="btn btn-accent" onclick="applyCustomAlg(false)">Run on Cube</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SHORTCUTS MODAL ================= -->
+<div class="modal-bg" id="shortcutsModal" onclick="if(event.target===this)closeModal('shortcutsModal')">
+  <div class="modal">
+    <div class="inspector-head">
+      <span class="inspector-title">KEYBOARD SHORTCUTS</span>
+      <button class="btn btn-sm" onclick="closeModal('shortcutsModal')">Close</button>
+    </div>
+    <div class="modal-body" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div><span class="kbd">Space</span> Timer / Play-Pause</div>
+      <div><span class="kbd">←</span> / <span class="kbd">→</span> Step Back / Forward</div>
+      <div><span class="kbd">X</span> Toggle X-Ray Core</div>
+      <div><span class="kbd">H</span> Show Hint Arrow</div>
+      <div><span class="kbd">1</span>–<span class="kbd">4</span> Quiz Answer Choices</div>
+      <div><span class="kbd">Dbl-Click</span> Reset Camera</div>
+      <div style="grid-column:span 2;margin-top:4px;padding-top:8px;border-top:1px solid var(--border);color:var(--ink-2);">
+        When Keyboard Turning (top bar icon) is ON:<br>
+        <span class="kbd">R</span> <span class="kbd">U</span> <span class="kbd">F</span> <span class="kbd">L</span> <span class="kbd">D</span> <span class="kbd">B</span> for clockwise turns • Hold <span class="kbd">Shift</span> for prime (').
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================================
+   1. PROCEDURAL WEB AUDIO SYNTHESIZER (Zero External Files)
+   ============================================================================ */
+const AudioEngine = {
+  ctx: null,
+  enabled: true,
+  ensure() {
+    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  },
+  playTurn(cfg, isSnap = false) {
+    if (!this.enabled) return;
+    try {
+      this.ensure();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      // Body resonance transient ("thock" vs "clack")
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const filt = this.ctx.createBiquadFilter();
+
+      let baseFreq = 280;
+      let dur = 0.048;
+      let vol = 0.14;
+      let q = 1.8;
+      let wave = 'triangle';
+
+      if (cfg.sound === 'thock') { baseFreq = 195; dur = 0.056; vol = 0.16; wave = 'sine'; q = 1.5; }
+      else if (cfg.sound === 'clack') { baseFreq = 460; dur = 0.036; vol = 0.13; wave = 'triangle'; q = 2.6; }
+      else if (cfg.sound === 'hollow') { baseFreq = 320; dur = 0.046; vol = 0.14; wave = 'triangle'; q = 3.2; }
+      else if (cfg.sound === 'scrape') { baseFreq = 160; dur = 0.085; vol = 0.17; wave = 'sawtooth'; q = 0.9; }
+      else { baseFreq = 380; dur = 0.04; vol = 0.12; wave = 'triangle'; q = 2.1; }
+
+      // Lube viscosity softens pitch slightly
+      baseFreq *= (1.12 - (cfg.viscosity / 100) * 0.25);
+      if (isSnap && cfg.magnetStrength > 0) {
+        baseFreq *= 1.28 + (cfg.magnetStrength / 100) * 0.25;
+        dur *= 0.65;
+        vol *= (0.55 + (cfg.magnetStrength / 100) * 0.45);
+      }
+
+      osc.type = wave;
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(45, baseFreq * 0.36), now + dur);
+
+      filt.type = 'bandpass';
+      filt.frequency.setValueAtTime(baseFreq * 1.5, now);
+      filt.Q.setValueAtTime(q, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      osc.connect(filt);
+      filt.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+
+      // Filtered noise burst for plastic friction / Classic 1980s spring rasp
+      if (cfg.sound === 'scrape' || cfg.magnetStrength >= 60) {
+        const bufLen = Math.floor(this.ctx.sampleRate * 0.04);
+        const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+        const nf = this.ctx.createBiquadFilter();
+        nf.type = 'highpass';
+        nf.frequency.setValueAtTime(cfg.sound === 'scrape' ? 1200 : 2800, now);
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(cfg.sound === 'scrape' ? 0.09 : 0.035, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        noise.connect(nf);
+        nf.connect(ng);
+        ng.connect(this.ctx.destination);
+        noise.start(now);
+      }
+    } catch (e) {}
+  }
+};
+
+/* ============================================================================
+   2. 10 HARDWARE-INSPIRED SKINS & PHYSICS PROFILES
+   ============================================================================ */
+const SKINS = [
+  {
+    id: 'gan16', name: 'GAN 16 MagLev MAX', brand: 'GAN', badge: 'UV MAGLEV',
+    desc: 'Ultra-light honeycomb feel, bright modern shades, dual MagLev repulsion rings, crisp ball-core snap.',
+    colors: { U: '#FFF248', D: '#FFFFFF', F: '#24B963', B: '#1E64F0', R: '#E63232', L: '#FF7A26' },
+    internal: '#eae8e1', finish: 'uv', maglev: true, coreColor: '#22d3ee',
+    magnetStrength: 92, elasticity: 82, viscosity: 18, turnSpeed: 92, cornerRadius: 0.14, uvGloss: 85, sound: 'clack'
+  },
+  {
+    id: 'gan356m', name: 'GAN 356 M', brand: 'GAN', badge: 'MATTE SPRING',
+    desc: 'Frosted matte finish with classic GAN shades. Spring-tensioned with balanced medium magnetic snap.',
+    colors: { U: '#F9E63C', D: '#F9F9F6', F: '#1FA356', B: '#185AE0', R: '#DE2A2A', L: '#F86E1D' },
+    internal: '#181a1e', finish: 'matte', maglev: false, coreColor: '#94a3b8',
+    magnetStrength: 58, elasticity: 54, viscosity: 35, turnSpeed: 76, cornerRadius: 0.12, uvGloss: 18, sound: 'crisp'
+  },
+  {
+    id: 'wrm11', name: 'MoYu WRM V11', brand: 'MoYu', badge: 'UV BALL-CORE',
+    desc: 'Vibrant MoYu shades with high UV gloss, strong punchy ball-core alignment, and hollow resonant click.',
+    colors: { U: '#FFE12C', D: '#FCFCFC', F: '#14AB52', B: '#005CE6', R: '#E01B24', L: '#FF6A00' },
+    internal: '#e8e4ec', finish: 'uv', maglev: true, coreColor: '#a855f7',
+    magnetStrength: 96, elasticity: 78, viscosity: 22, turnSpeed: 95, cornerRadius: 0.13, uvGloss: 92, sound: 'hollow'
+  },
+  {
+    id: 'rs3mv5', name: 'RS3M V5', brand: 'MoYu', badge: 'SEMI-MATTE',
+    desc: 'Classic bright shades with balanced snappy magnets and airy lightweight feel. Great daily trainer.',
+    colors: { U: '#FFE438', D: '#FAFAFA', F: '#18A855', B: '#0B63E5', R: '#E22429', L: '#FF7014' },
+    internal: '#eceae6', finish: 'matte', maglev: true, coreColor: '#3b82f6',
+    magnetStrength: 68, elasticity: 66, viscosity: 28, turnSpeed: 84, cornerRadius: 0.12, uvGloss: 34, sound: 'crisp'
+  },
+  {
+    id: 'tv4p', name: 'Tornado V4 Pioneer', brand: 'QiYi', badge: 'MAGLEV THOCK',
+    desc: 'Silky matte-gloss pastel-bright shades, plush damped strong magnets, and a deep smooth thock.',
+    colors: { U: '#F9E65C', D: '#F8F7F3', F: '#37B975', B: '#3C7DE0', R: '#E34E4E', L: '#F68D4A' },
+    internal: '#e4e6e9', finish: 'uv', maglev: true, coreColor: '#cbd5e1',
+    magnetStrength: 84, elasticity: 62, viscosity: 46, turnSpeed: 82, cornerRadius: 0.15, uvGloss: 62, sound: 'thock'
+  },
+  {
+    id: 'tv4f', name: 'Tornado V4 Flagship', brand: 'QiYi', badge: 'SPRING PLUSH',
+    desc: 'Smooth semi-matte surface with spring tensioning, gentle medium magnetic snap, quiet cushioned click.',
+    colors: { U: '#F9E65C', D: '#F8F7F3', F: '#37B975', B: '#3C7DE0', R: '#E34E4E', L: '#F68D4A' },
+    internal: '#1d2024', finish: 'matte', maglev: false, coreColor: '#94a3b8',
+    magnetStrength: 62, elasticity: 48, viscosity: 52, turnSpeed: 74, cornerRadius: 0.15, uvGloss: 24, sound: 'thock'
+  },
+  {
+    id: 'swift355', name: 'Swift Block 355S', brand: 'Swift', badge: 'FROSTED',
+    desc: 'Frosted texture with bright budget shades, spring tension, mild-medium magnets, snappy hollow tick.',
+    colors: { U: '#F7D72C', D: '#F5F5F2', F: '#1F9E50', B: '#1F5FD1', R: '#D92E2E', L: '#F26F1E' },
+    internal: '#191b1f', finish: 'matte', maglev: false, coreColor: '#64748b',
+    magnetStrength: 55, elasticity: 42, viscosity: 38, turnSpeed: 68, cornerRadius: 0.1, uvGloss: 15, sound: 'hollow'
+  },
+  {
+    id: 'guhong', name: 'DaYan GuHong Pro+ M', brand: 'DaYan', badge: 'FEATHER MAG',
+    desc: 'Satin finish with deep saturated shades, featherlight turning, airy crisp snap ideal for Roux M-slices.',
+    colors: { U: '#F0D024', D: '#F4F3EE', F: '#138A47', B: '#154BB8', R: '#C92424', L: '#E66019' },
+    internal: '#e7e5de', finish: 'matte', maglev: true, coreColor: '#38bdf8',
+    magnetStrength: 64, elasticity: 72, viscosity: 20, turnSpeed: 88, cornerRadius: 0.16, uvGloss: 40, sound: 'clack'
+  },
+  {
+    id: 'classic80', name: 'Classic 1980s', brand: 'Vintage', badge: 'NO MAGNETS',
+    desc: 'Bordered square vinyl stickers on black plastic. Zero magnets, stiff steel springs, loud mechanical rasp.',
+    colors: { U: '#E5BE3B', D: '#ECE8DC', F: '#177542', B: '#18448C', R: '#B82323', L: '#CC5818' },
+    internal: '#121212', finish: 'stickered', maglev: false, coreColor: '#71717a',
+    magnetStrength: 0, elasticity: 12, viscosity: 82, turnSpeed: 34, cornerRadius: 0.03, uvGloss: 10, sound: 'scrape'
+  },
+  {
+    id: 'carbon', name: 'Carbon Fiber Stealth', brand: 'Custom', badge: 'CARBON WEAVE',
+    desc: 'Textured woven carbon fiber black tiles with slim colored edge trim, medium magnetic snap, dry crisp click.',
+    colors: { U: '#FFE033', D: '#F2F2F2', F: '#22C55E', B: '#3B82F6', R: '#EF4444', L: '#F97316' },
+    internal: '#141518', finish: 'carbon', maglev: true, coreColor: '#e85d22',
+    magnetStrength: 74, elasticity: 64, viscosity: 30, turnSpeed: 80, cornerRadius: 0.08, uvGloss: 22, sound: 'crisp'
+  }
+];
+
+/* ============================================================================
+   3. EXACT 3x3x3 CUBE STATE MODEL & SINGMASTER PARSER
+   Standard Orientation: U(+y)=Yellow, D(-y)=White, F(+z)=Green, B(-z)=Blue, R(+x)=Red, L(-x)=Orange
+   Sticker index: 0:+x(R), 1:-x(L), 2:+y(U), 3:-y(D), 4:+z(F), 5:-z(B)
+   ============================================================================ */
+function createSolvedState() {
+  const st = [];
+  for (let x = -1; x <= 1; x++) {
+    for (let y = -1; y <= 1; y++) {
+      for (let z = -1; z <= 1; z++) {
+        if (x === 0 && y === 0 && z === 0) continue;
+        st.push({
+          x, y, z,
+          hx: x, hy: y, hz: z, // home position for masking
+          c: [
+            x === 1 ? 'R' : null,
+            x === -1 ? 'L' : null,
+            y === 1 ? 'U' : null,
+            y === -1 ? 'D' : null,
+            z === 1 ? 'F' : null,
+            z === -1 ? 'B' : null
+          ]
+        });
+      }
+    }
+  }
+  return st;
+}
+
+const MOVE_DEFS = {
+  R: { axis: 0, dir: -1, match: p => p.x === 1 },
+  L: { axis: 0, dir: 1,  match: p => p.x === -1 },
+  U: { axis: 1, dir: -1, match: p => p.y === 1 },
+  D: { axis: 1, dir: 1,  match: p => p.y === -1 },
+  F: { axis: 2, dir: -1, match: p => p.z === 1 },
+  B: { axis: 2, dir: 1,  match: p => p.z === -1 },
+  M: { axis: 0, dir: 1,  match: p => p.x === 0 },
+  E: { axis: 1, dir: 1,  match: p => p.y === 0 },
+  S: { axis: 2, dir: -1, match: p => p.z === 0 },
+  r: { axis: 0, dir: -1, match: p => p.x >= 0 },
+  l: { axis: 0, dir: 1,  match: p => p.x <= 0 },
+  u: { axis: 1, dir: -1, match: p => p.y >= 0 },
+  d: { axis: 1, dir: 1,  match: p => p.y <= 0 },
+  f: { axis: 2, dir: -1, match: p => p.z >= 0 },
+  b: { axis: 2, dir: 1,  match: p => p.z <= 0 },
+  x: { axis: 0, dir: -1, match: () => true },
+  y: { axis: 1, dir: -1, match: () => true },
+  z: { axis: 2, dir: -1, match: () => true }
+};
+
+function parseMove(raw) {
+  let tok = (raw || '').trim();
+  if (!tok) return null;
+  // Convert Rw/Lw/Uw/Dw/Fw/Bw to lowercase wide notation
+  tok = tok.replace(/^([RLUDFB])w/, (_, ch) => ch.toLowerCase());
+  const m = /^([RLUDFBMSrludfbxyz])(['2]?)$/.exec(tok);
+  if (!m) return null;
+  const base = m[1], mod = m[2];
+  const def = MOVE_DEFS[base];
+  if (!def) return null;
+  const turns = mod === '2' ? 2 : 1;
+  const sign = mod === "'" ? -1 : 1;
+  return { token: base + mod, base, mod, axis: def.axis, angleSign: def.dir * sign, turns, match: def.match };
+}
+
+function tokenizeAlg(str) {
+  if (!str) return [];
+  return str.replace(/[()]/g, ' ').trim().split(/\s+/).filter(Boolean).map(t => {
+    const pm = parseMove(t);
+    return pm ? pm.token : null;
+  }).filter(Boolean);
+}
+
+function invertMove(tok) {
+  const pm = parseMove(tok);
+  if (!pm) return tok;
+  if (pm.mod === '2') return pm.base + '2';
+  if (pm.mod === "'") return pm.base;
+  return pm.base + "'";
+}
+
+function invertAlg(str) {
+  return tokenizeAlg(str).reverse().map(invertMove).join(' ');
+}
+
+function rotVec90(x, y, z, axis, dir) {
+  if (axis === 0) return dir > 0 ? [x, -z, y] : [x, z, -y];
+  if (axis === 1) return dir > 0 ? [z, y, -x] : [-z, y, x];
+  return dir > 0 ? [-y, x, z] : [y, -x, z];
+}
+
+function rotColors90(c, axis, dir) {
+  const dirs = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  const out = new Array(6);
+  for (let i = 0; i < 6; i++) {
+    const [rx, ry, rz] = rotVec90(dirs[i][0], dirs[i][1], dirs[i][2], axis, dir);
+    const idx = rx === 1 ? 0 : rx === -1 ? 1 : ry === 1 ? 2 : ry === -1 ? 3 : rz === 1 ? 4 : 5;
+    out[idx] = c[i];
+  }
+  return out;
+}
+
+function applyMoveToState(st, tok) {
+  const pm = parseMove(tok);
+  if (!pm) return st;
+  for (let t = 0; t < pm.turns; t++) {
+    for (const p of st) {
+      if (!pm.match(p)) continue;
+      const [nx, ny, nz] = rotVec90(p.x, p.y, p.z, pm.axis, pm.angleSign);
+      p.x = nx; p.y = ny; p.z = nz;
+      p.c = rotColors90(p.c, pm.axis, pm.angleSign);
+    }
+  }
+  return st;
+}
+
+function applyAlgToState(st, str) {
+  for (const t of tokenizeAlg(str)) applyMoveToState(st, t);
+  return st;
+}
+
+function isStateSolved(st) {
+  const fc = [null, null, null, null, null, null];
+  for (const p of st) {
+    if (p.x === 1)  { if (!fc[0]) fc[0] = p.c[0]; else if (p.c[0] !== fc[0]) return false; }
+    if (p.x === -1) { if (!fc[1]) fc[1] = p.c[1]; else if (p.c[1] !== fc[1]) return false; }
+    if (p.y === 1)  { if (!fc[2]) fc[2] = p.c[2]; else if (p.c[2] !== fc[2]) return false; }
+    if (p.y === -1) { if (!fc[3]) fc[3] = p.c[3]; else if (p.c[3] !== fc[3]) return false; }
+    if (p.z === 1)  { if (!fc[4]) fc[4] = p.c[4]; else if (p.c[4] !== fc[4]) return false; }
+    if (p.z === -1) { if (!fc[5]) fc[5] = p.c[5]; else if (p.c[5] !== fc[5]) return false; }
+  }
+  return true;
+}
+
+function getSticker(st, x, y, z, fi) {
+  const p = st.find(q => q.x === x && q.y === y && q.z === z);
+  return p ? p.c[fi] : null;
+}
+
+// ZZ Bad Edge counter (U/D orientation relative to F/B EO rules)
+function countBadEdges(st) {
+  let bad = 0;
+  for (const p of st) {
+    const isEdge = (Math.abs(p.x) + Math.abs(p.y) + Math.abs(p.z)) === 2;
+    if (!isEdge) continue;
+    // Check top/bottom stickers for U/D layer edges
+    const hasUD = p.c.some(col => col === 'U' || col === 'D');
+    if (p.y === 1) {
+      if (hasUD && p.c[2] !== 'U' && p.c[2] !== 'D') bad++;
+      else if (!hasUD && (p.c[2] === 'F' || p.c[2] === 'B')) bad++;
+    } else if (p.y === -1) {
+      if (hasUD && p.c[3] !== 'U' && p.c[3] !== 'D') bad++;
+      else if (!hasUD && (p.c[3] === 'F' || p.c[3] === 'B')) bad++;
+    } else {
+      // E-slice edge: check F/B face
+      const fbCol = p.z === 1 ? p.c[4] : p.c[5];
+      if (fbCol === 'U' || fbCol === 'D') bad++;
+      else if ((fbCol === 'F' || fbCol === 'B') && !hasUD) bad++;
+    }
+  }
+  return bad;
+}
+
+/* ============================================================================
+   4. COMPLETE ENGLISH CURRICULUM (CFOP, ROUX, ZB, ZZ, LBL)
+   Every setup is dynamically computed as inverse(alg) on a solved cube.
+   ============================================================================ */
+const CURRICULUM = [
+  // ---- CFOP ----
+  {
+    id: 'cfop_cross_1', method: 'CFOP', stage: 'Cross', name: 'Cross: Basic 4-Move Insert', mask: 'CROSS',
+    alg: "F' D R' D'", rec: 'White cross edges solved relative to each other before final D alignment.',
+    triggers: [], steps: [
+      { m: "F'", d: 'Drop the Front-Right edge down into the D-layer slot.' },
+      { m: 'D', d: 'Shift D layer to prepare the next relative edge position.' },
+      { m: "R'", d: 'Insert the second white edge directly beside the first.' },
+      { m: "D'", d: 'Align the completed white cross with all 4 side centers.' }
+    ]
+  },
+  {
+    id: 'cfop_cross_2', method: 'CFOP', stage: 'Cross', name: 'Cross: 6-Move Multi-Edge', mask: 'CROSS',
+    alg: "R' F R' D' F' D", rec: 'Solve two adjacent edges simultaneously using one shared quarter turn.',
+    triggers: [], steps: [
+      { m: "R' F", d: 'Orient the front edge while swinging the right edge down.' },
+      { m: "R' D'", d: 'Complete the right edge drop and offset D.' },
+      { m: "F' D", d: 'Seat the final cross edge and snap all 4 centers into alignment.' }
+    ]
+  },
+  {
+    id: 'cfop_cross_3', method: 'CFOP', stage: 'Cross', name: 'Cross: Bad Edge Flip', mask: 'CROSS',
+    alg: "F D' R F' D", rec: 'When a white edge sits flipped in the F face, flip it into the right slot instead of pulling it to U.',
+    triggers: [], steps: [
+      { m: "F D'", d: 'Kick the flipped edge into the E-slice while making room on D.' },
+      { m: "R F'", d: 'Insert the oriented edge with R and restore the front face.' },
+      { m: 'D', d: 'Finish aligning the white cross with the green center.' }
+    ]
+  },
+  {
+    id: 'cfop_xcross_1', method: 'CFOP', stage: 'X-Cross', name: 'X-Cross: Pair Preservation', mask: 'XCROSS',
+    alg: "R' D' F R' U R D", rec: 'Spot a 1-move F2L pair during inspection and keep it intact while finishing Cross.',
+    triggers: [{ label: 'Insert', moves: "R' U R" }], steps: [
+      { m: "R' D' F", d: 'Drop the cross edge while preserving the corner-edge pair on top.' },
+      { m: "R' U R", d: 'Slot the first F2L pair directly into the back-right pocket.' },
+      { m: 'D', d: 'Align the D-layer cross with all four side centers.' }
+    ]
+  },
+  {
+    id: 'cfop_xcross_2', method: 'CFOP', stage: 'X-Cross', name: 'X-Cross: Keyhole Setup', mask: 'XCROSS',
+    alg: "D' R U' R' D", rec: 'Use an unsolved corner slot on D as a keyhole to drop the F2L middle edge early.',
+    triggers: [], steps: [
+      { m: "D'", d: 'Open the keyhole slot beneath the target middle-layer position.' },
+      { m: "R U' R'", d: 'Drop the middle edge straight into the open slot.' },
+      { m: 'D', d: 'Close the keyhole, completing Cross + 1 pair.' }
+    ]
+  },
+  {
+    id: 'cfop_xxcross_1', method: 'CFOP', stage: 'XX-Cross', name: 'XX-Cross: Double Slot Flow', mask: 'XXCROSS',
+    alg: "U R U' R' y' R' U R", rec: 'After completing your first X-Cross slot, immediately pair and insert the opposite slot.',
+    triggers: [{ label: 'Right Insert', moves: "R U' R'" }], steps: [
+      { m: "U R U' R'", d: 'Finish the first front-right F2L pair cleanly.' },
+      { m: "y' R' U R", d: 'Slight y-rotation to flow right into the second pair.' }
+    ]
+  },
+  // Intuitive F2L
+  {
+    id: 'f2l_i1', method: 'CFOP', stage: 'Intuitive F2L', name: 'F2L 1: Opposite Top (3-Move)', mask: 'F2L',
+    alg: "R U R'", rec: 'Corner white faces right; top colors of corner and edge are OPPOSITE -> direct 3-move insert.',
+    triggers: [], steps: [{ m: "R U R'", d: 'Open the slot, join the pair at the top, and pull it straight down.' }]
+  },
+  {
+    id: 'f2l_i2', method: 'CFOP', stage: 'Intuitive F2L', name: 'F2L 2: Opposite Top (4-Move)', mask: 'F2L',
+    alg: "U R U' R'", rec: 'Opposite top colors sitting adjacent -> swing corner over with U, then pair and drop.',
+    triggers: [], steps: [
+      { m: 'U', d: 'Position the corner above the empty front-right slot.' },
+      { m: "R U' R'", d: 'Drop the slot edge down to join the pair and close the slot.' }
+    ]
+  },
+  {
+    id: 'f2l_i3', method: 'CFOP', stage: 'Intuitive F2L', name: 'F2L 3: Same Top Colors', mask: 'F2L',
+    alg: "U' R U2 R' U2 R U' R'", rec: 'Both top stickers share the SAME color -> hide corner down, swing edge away to unmatch, then pair.',
+    triggers: [], steps: [
+      { m: "U' R U2 R'", d: 'Hide the corner temporarily while moving the edge opposite.' },
+      { m: "U2 R U' R'", d: 'Pair the newly separated pieces and drop them into the slot.' }
+    ]
+  },
+  {
+    id: 'f2l_i4', method: 'CFOP', stage: 'Intuitive F2L', name: 'F2L 4: White Sticker on Top', mask: 'F2L',
+    alg: "R U2 R' U' R U R'", rec: 'White faces UP -> align edge with its side center, drop corner over it to build the pair.',
+    triggers: [], steps: [
+      { m: "R U2 R'", d: 'Bring the corner directly onto the edge to form a connected block.' },
+      { m: "U' R U R'", d: 'Position the block and insert smoothly into front-right.' }
+    ]
+  },
+  {
+    id: 'f2l_i5', method: 'CFOP', stage: 'Intuitive F2L', name: 'F2L 5: Trapped Corner', mask: 'F2L',
+    alg: "R U' R' U R U' R'", rec: 'Corner is stuck in the bottom slot while the edge waits on U -> pop the corner out cleanly.',
+    triggers: [], steps: [
+      { m: "R U' R'", d: 'Extract the trapped corner up to the U layer.' },
+      { m: "U R U' R'", d: 'Immediately pair and re-insert into the front-right slot.' }
+    ]
+  },
+  {
+    id: 'f2l_i6', method: 'CFOP', stage: 'Intuitive F2L', name: 'F2L 6: Split Wrongly Joined Pair', mask: 'F2L',
+    alg: "R U R' U' R U R' U' R U R'", rec: 'Corner and edge are stuck together backwards -> extract and re-pair using Sexy Moves.',
+    triggers: [{ label: 'Sexy Move', moves: "R U R' U'" }], steps: [
+      { m: "R U R' U'", d: 'Sexy Move separates the mismatched pair onto U.' },
+      { m: "R U R' U'", d: 'Re-orients the corner relative to the edge.' },
+      { m: "R U R'", d: 'Drops the correctly aligned pair straight in.' }
+    ]
+  },
+  // Advanced F2L
+  {
+    id: 'f2l_a1', method: 'CFOP', stage: 'Advanced F2L', name: 'Back-Slot Insert (Rotationless)', mask: 'F2L',
+    alg: "R' U' R", rec: 'Never rotate y just to insert into the back-right slot. Pull it directly with R\' U\' R.',
+    triggers: [], steps: [{ m: "R' U' R", d: 'Direct back-slot insertion preserving full forward lookahead.' }]
+  },
+  {
+    id: 'f2l_a2', method: 'CFOP', stage: 'Advanced F2L', name: 'Sledgehammer EO Insert', mask: 'F2L',
+    alg: "R' F R F'", rec: 'Insert the final pair with Sledgehammer to simultaneously orient yellow top edges.',
+    triggers: [{ label: 'Sledgehammer', moves: "R' F R F'" }], steps: [{ m: "R' F R F'", d: 'Drops the pair while flipping two top-layer edges.' }]
+  },
+  {
+    id: 'f2l_a3', method: 'CFOP', stage: 'Advanced F2L', name: 'Keyhole Middle Edge', mask: 'F2L',
+    alg: "D' R U' R' D", rec: 'Offset D to borrow an open slot for a fast rotationless edge drop.',
+    triggers: [], steps: [
+      { m: "D'", d: 'Shift an unsolved corner slot underneath.' },
+      { m: "R U' R'", d: 'Slot the edge cleanly.' },
+      { m: 'D', d: 'Restore the D layer.' }
+    ]
+  },
+  {
+    id: 'f2l_a4', method: 'CFOP', stage: 'Advanced F2L', name: 'Flipped Edge Extraction', mask: 'F2L',
+    alg: "R U' R' U' R U R' U' R U R'", rec: 'Edge sits flipped inside the slot -> kick it out and orient into an easy insert.',
+    triggers: [], steps: [
+      { m: "R U' R'", d: 'Pop the flipped edge out to the U layer.' },
+      { m: "U' R U R' U' R U R'", d: 'Pair and insert without cube rotation.' }
+    ]
+  },
+  // 2-Look OLL (All 10)
+  {
+    id: 'oll_line', method: 'CFOP', stage: '2-Look OLL', name: 'EO: Line (I-Shape)', mask: 'OLL',
+    alg: "F R U R' U' F'", rec: 'Horizontal bar of 3 yellow stickers across the top -> F + Sexy Move + F\'.',
+    triggers: [{ label: 'Sexy Move', moves: "R U R' U'" }], steps: [
+      { m: 'F', d: 'Tip the front layer to expose the right-side edges.' },
+      { m: "R U R' U'", d: 'Sexy Move cycles and flips the top edges into a cross.' },
+      { m: "F'", d: 'Restore F to keep all F2L pairs intact.' }
+    ]
+  },
+  {
+    id: 'oll_lshape', method: 'CFOP', stage: '2-Look OLL', name: 'EO: L-Shape', mask: 'OLL',
+    alg: "f R U R' U' f'", rec: 'Yellow L at top-left (9 & 12 o\'clock) -> wide f + Sexy Move + f\'.',
+    triggers: [{ label: 'Sexy Move', moves: "R U R' U'" }], steps: [
+      { m: 'f', d: 'Wide front turn brings both adjacent edges into the trigger zone.' },
+      { m: "R U R' U'", d: 'Sexy Move orients all edges at once.' },
+      { m: "f'", d: 'Restore the wide front layers.' }
+    ]
+  },
+  {
+    id: 'oll_dot', method: 'CFOP', stage: '2-Look OLL', name: 'EO: Dot (No Edges)', mask: 'OLL',
+    alg: "F R U R' U' F' f R U R' U' f'", rec: 'Only the yellow center is up -> combine Line + L-shape triggers back to back.',
+    triggers: [{ label: 'Line', moves: "F R U R' U' F'" }, { label: 'L-Shape', moves: "f R U R' U' f'" }], steps: [
+      { m: "F R U R' U' F'", d: 'Transforms the Dot into an L-shape.' },
+      { m: "f R U R' U' f'", d: 'Finishes the complete yellow cross.' }
+    ]
+  },
+  {
+    id: 'oll_sune', method: 'CFOP', stage: '2-Look OLL', name: 'OCLL: Sune', mask: 'OLL',
+    alg: "R U R' U R U2 R'", rec: '1 yellow corner up (bottom-left); front-right sticker points toward you.',
+    triggers: [], steps: [
+      { m: "R U R'", d: 'Lift the front-right F2L pair out of its slot.' },
+      { m: 'U', d: 'Push the pair one step further around U.' },
+      { m: "R U2 R'", d: 'Swing the pair back in with U2 to flip the other three corners.' }
+    ]
+  },
+  {
+    id: 'oll_antisune', method: 'CFOP', stage: '2-Look OLL', name: 'OCLL: Antisune', mask: 'OLL',
+    alg: "R U2 R' U' R U' R'", rec: 'Mirror feel of Sune: 1 yellow corner up with the front corner facing right.',
+    triggers: [], steps: [
+      { m: "R U2 R'", d: 'Send the front-right pair to the back via U2.' },
+      { m: "U' R U' R'", d: 'Retrieve the pair to complete all 9 yellow stickers.' }
+    ]
+  },
+  {
+    id: 'oll_h', method: 'CFOP', stage: '2-Look OLL', name: 'OCLL: H (Double Headlights)', mask: 'OLL',
+    alg: "R U R' U R U' R' U R U2 R'", rec: '0 yellow corners up; matching headlights on both Front and Back.',
+    triggers: [], steps: [
+      { m: "R U R' U R U' R'", d: 'Convert the double headlights into a Sune setup.' },
+      { m: "U R U2 R'", d: 'Finish with the second half of Sune.' }
+    ]
+  },
+  {
+    id: 'oll_pi', method: 'CFOP', stage: '2-Look OLL', name: 'OCLL: Pi', mask: 'OLL',
+    alg: "R U2 R2 U' R2 U' R2 U2 R", rec: '0 yellow corners up; 1 headlight pair on Left, 2 opposite corners on Right.',
+    triggers: [], steps: [{ m: "R U2 R2 U' R2 U' R2 U2 R", d: 'Fast right-hand fingertrick rolling R2 doubles smoothly.' }]
+  },
+  {
+    id: 'oll_u', method: 'CFOP', stage: '2-Look OLL', name: 'OCLL: U (Headlights)', mask: 'OLL',
+    alg: "R2 D R' U2 R D' R' U2 R'", rec: '2 adjacent yellow corners on Back; front pair forms headlights.',
+    triggers: [], steps: [{ m: "R2 D R' U2 R D' R' U2 R'", d: 'Commutator-style D-flick algorithm standard in speedcubing.' }]
+  },
+  {
+    id: 'oll_t', method: 'CFOP', stage: '2-Look OLL', name: 'OCLL: T (Chameleon)', mask: 'OLL',
+    alg: "r U R' U' r' F R F'", rec: '2 adjacent yellow corners on Right; left corners point opposite front/back.',
+    triggers: [], steps: [{ m: "r U R' U' r' F R F'", d: 'Wide Sexy Move followed by wide Sledgehammer.' }]
+  },
+  {
+    id: 'oll_l2', method: 'CFOP', stage: '2-Look OLL', name: 'OCLL: L (Bowtie)', mask: 'OLL',
+    alg: "F' r U R' U' r' F R", rec: '2 diagonal yellow corners up on the top face.',
+    triggers: [], steps: [{ m: "F' r U R' U' r' F R", d: 'Starts with a quick thumb/index F\' then wide Sexy.' }]
+  },
+  // Curated Full OLL
+  { id: 'oll_33', method: 'CFOP', stage: 'Full OLL', name: 'OLL 33 (T-Shape)', mask: 'OLL', alg: "R U R' U' R' F R F'", rec: 'Classic T-shape: Sexy Move + Sledgehammer.', triggers: [{ label: 'Sexy', moves: "R U R' U'" }, { label: 'Sledge', moves: "R' F R F'" }], steps: [{ m: "R U R' U'", d: 'Sexy Move opens the pair.' }, { m: "R' F R F'", d: 'Sledgehammer orients edges & closes.' }] },
+  { id: 'oll_5', method: 'CFOP', stage: 'Full OLL', name: 'OLL 5 (Square Right)', mask: 'OLL', alg: "r' U2 R U R' U r", rec: '2x2 yellow square block on the right side.', triggers: [], steps: [{ m: "r' U2 R U R' U r", d: 'Fast wide Antisune variation.' }] },
+  { id: 'oll_6', method: 'CFOP', stage: 'Full OLL', name: 'OLL 6 (Square Left)', mask: 'OLL', alg: "r U2 R' U' R U' r'", rec: '2x2 yellow square block on the front-left.', triggers: [], steps: [{ m: "r U2 R' U' R U' r'", d: 'Wide Antisune starting forward.' }] },
+  { id: 'oll_9', method: 'CFOP', stage: 'Full OLL', name: 'OLL 9 (Fish)', mask: 'OLL', alg: "R U R' U' R' F R2 U R' U' F'", rec: 'Clear fish silhouette pointing front-left.', triggers: [], steps: [{ m: "R U R' U' R' F R2 U R' U' F'", d: 'Flows like a compact T-Perm.' }] },
+  { id: 'oll_31', method: 'CFOP', stage: 'Full OLL', name: 'OLL 31 (P-Shape)', mask: 'OLL', alg: "R' U' F U R U' R' F' R", rec: 'Compact P-shape block on the right.', triggers: [], steps: [{ m: "R' U' F U R U' R' F' R", d: 'Hold the vertical bar on the right.' }] },
+  { id: 'oll_32', method: 'CFOP', stage: 'Full OLL', name: 'OLL 32 (P-Shape Mirror)', mask: 'OLL', alg: "L U F' U' L' U L F L'", rec: 'Mirror P-shape on the left.', triggers: [], steps: [{ m: "L U F' U' L' U L F L'", d: 'Left-hand mirror of OLL 31.' }] },
+  { id: 'oll_36', method: 'CFOP', stage: 'Full OLL', name: 'OLL 36 (W-Shape)', mask: 'OLL', alg: "L' U' L U' L' U L U L F' L' F", rec: 'Symmetric yellow W stair pattern.', triggers: [], steps: [{ m: "L' U' L U' L' U L U L F' L' F", d: 'Smooth left-hand execution.' }] },
+  { id: 'oll_37', method: 'CFOP', stage: 'Full OLL', name: 'OLL 37 (Fish / Mounted)', mask: 'OLL', alg: "F R' F' R U R U' R'", rec: 'Inverse of OLL 33: Sledgehammer reverse + Sexy inverse.', triggers: [], steps: [{ m: "F R' F' R", d: 'Hedgeslammer.' }, { m: "U R U' R'", d: 'Clean insert.' }] },
+  { id: 'oll_44', method: 'CFOP', stage: 'Full OLL', name: 'OLL 44 (P-Bar)', mask: 'OLL', alg: "f R U R' U' f'", rec: 'Wide F + Sexy Move + wide F\'.', triggers: [], steps: [{ m: "f R U R' U' f'", d: 'Same alg as 2-Look L-shape.' }] },
+  { id: 'oll_45', method: 'CFOP', stage: 'Full OLL', name: 'OLL 45 (T-Bar)', mask: 'OLL', alg: "F R U R' U' F'", rec: 'Bar with headlights facing left.', triggers: [], steps: [{ m: "F R U R' U' F'", d: 'Same alg as 2-Look Line.' }] },
+  { id: 'oll_46', method: 'CFOP', stage: 'Full OLL', name: 'OLL 46 (C-Shape)', mask: 'OLL', alg: "R' U' R' F R F' U R", rec: 'C-shape with solid bar on the right.', triggers: [], steps: [{ m: "R' U' R' F R F' U R", d: 'Short setup into Sledgehammer.' }] },
+  { id: 'oll_51', method: 'CFOP', stage: 'Full OLL', name: 'OLL 51 (I-Line Bar)', mask: 'OLL', alg: "f R U R' U' R U R' U' f'", rec: 'Double Sexy inside wide f turns.', triggers: [], steps: [{ m: "f R U R' U' R U R' U' f'", d: 'Orients corners and edges simultaneously.' }] },
+  { id: 'oll_57', method: 'CFOP', stage: 'Full OLL', name: 'OLL 57 (H-Cross)', mask: 'OLL', alg: "R U R' U' M' U R U' r'", rec: 'Yellow H across top, just 2 edges flipped.', triggers: [], steps: [{ m: "R U R' U' M' U R U' r'", d: 'Uses M\' slice kick for sub-1s speed.' }] },
+  // FULL 21 PLL (All mathematically verified!)
+  { id: 'pll_ua', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Ua-Perm', mask: 'PLL', alg: "R U' R U R U R U' R' U' R2", rec: 'Solved 3-bar in Back; 3 edges cycle counter-clockwise.', triggers: [], steps: [{ m: "R U' R U R U R", d: 'Cycle front and side edges forward.' }, { m: "U' R' U' R2", d: 'Snap all 3 edges home.' }] },
+  { id: 'pll_ub', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Ub-Perm', mask: 'PLL', alg: "R2 U R U R' U' R' U' R' U R'", rec: 'Solved 3-bar in Back; 3 edges cycle clockwise.', triggers: [], steps: [{ m: "R2 U R U R'", d: 'Lift right face edges.' }, { m: "U' R' U' R' U R'", d: 'Cycle 3 edges clockwise.' }] },
+  { id: 'pll_h',  method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: H-Perm', mask: 'PLL', alg: "M2 U M2 U2 M2 U M2", rec: 'Checkerboard opposite colors on all 4 sides.', triggers: [], steps: [{ m: 'M2 U M2', d: 'Swap first opposite edge pair.' }, { m: 'U2 M2 U M2', d: 'Swap second pair cleanly.' }] },
+  { id: 'pll_z',  method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Z-Perm', mask: 'PLL', alg: "M' U M2 U M2 U M' U2 M2", rec: 'Adjacent edge swaps (no 3-bars, checkerboard pairs).', triggers: [], steps: [{ m: "M' U M2 U M2", d: 'Shift M-slice edges diagonally.' }, { m: "U M' U2 M2", d: 'Lock all 4 edges into place.' }] },
+  { id: 'pll_aa', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Aa-Perm', mask: 'PLL', alg: "x R' U R' D2 R U' R' D2 R2 x'", rec: '2x2 block in back-left; 3 corners cycle CCW.', triggers: [], steps: [{ m: "x R' U R' D2", d: 'Rotate x and drive D2 flick.' }, { m: "R U' R' D2 R2 x'", d: 'Complete 3-corner commutator.' }] },
+  { id: 'pll_ab', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Ab-Perm', mask: 'PLL', alg: "x R2 D2 R U R' D2 R U' R x'", rec: '2x2 block in front-left; 3 corners cycle CW.', triggers: [], steps: [{ m: "x R2 D2 R U R' D2 R U' R x'", d: 'Exact inverse of Aa-Perm.' }] },
+  { id: 'pll_e',  method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: E-Perm', mask: 'PLL', alg: "x' R U' R' D R U R' D' R U R' D R U' R' D' x", rec: 'All 4 edges solved; 2 opposite corner swaps.', triggers: [], steps: [{ m: "x' R U' R' D R U R' D'", d: 'First corner commutator.' }, { m: "R U R' D R U' R' D' x", d: 'Second commutator finishes E.' }] },
+  { id: 'pll_t',  method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: T-Perm', mask: 'PLL', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", rec: 'Headlights on Left with two parallel 2x1 bars.', triggers: [{ label: 'Sexy', moves: "R U R' U'" }], steps: [{ m: "R U R' U' R' F R2", d: 'Break into mid-phase with F turn.' }, { m: "U' R' U' R U R' F'", d: 'Close cleanly back to solved.' }] },
+  { id: 'pll_f',  method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: F-Perm', mask: 'PLL', alg: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R", rec: 'Single 3-bar on Left, no other blocks or headlights.', triggers: [], steps: [{ m: "R' U' F'", d: '3-move setup into T-Perm.' }, { m: "R U R' U' R' F R2 U' R' U' R U R' U R", d: 'T-Perm core + undo setup.' }] },
+  { id: 'pll_ja', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Ja-Perm', mask: 'PLL', alg: "L' U' L F L' U' L U L F' L2 U L U", rec: '3-bar on Right; left-hand mirror of Jb.', triggers: [], steps: [{ m: "L' U' L F L' U' L U L F' L2 U L U", d: 'Left-dominant J-Perm flow.' }] },
+  { id: 'pll_jb', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Jb-Perm', mask: 'PLL', alg: "R U R' F' R U R' U' R' F R2 U' R' U'", rec: 'Solid 3-bar on Left; swap front-right corners & edges.', triggers: [], steps: [{ m: "R U R' F'", d: 'Cyclic shift of T-Perm start.' }, { m: "R U R' U' R' F R2 U' R' U'", d: 'Fast right-hand resolution.' }] },
+  { id: 'pll_ra', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Ra-Perm', mask: 'PLL', alg: "R U' R' U' R U R D R' U' R D' R' U2 R' U'", rec: 'Headlights on Left + 2x1 bar in front-right.', triggers: [], steps: [{ m: "R U' R' U' R U R D R' U' R D' R' U2 R' U'", d: 'Uses smooth D / D\' flicks.' }] },
+  { id: 'pll_rb', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Rb-Perm', mask: 'PLL', alg: "R' U2 R U2 R' F R U R' U' R' F' R2 U'", rec: 'Headlights on Front + 2x1 bar on Right.', triggers: [], steps: [{ m: "R' U2 R U2 R' F R U R' U' R' F' R2 U'", d: 'Double U2 rhythm into T-Perm tail.' }] },
+  { id: 'pll_y',  method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Y-Perm', mask: 'PLL', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'", rec: 'Diagonal corner swap; 2 adjacent 2x1 blocks, no headlights.', triggers: [{ label: 'OLL 33', moves: "R U R' U' R' F R F'" }], steps: [{ m: "F R U' R' U' R U R' F'", d: 'First half (OLL 37).' }, { m: "R U R' U' R' F R F'", d: 'Second half (OLL 33).' }] },
+  { id: 'pll_v',  method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: V-Perm', mask: 'PLL', alg: "R' U R' U' y R' F' R2 U' R' U R' F R F", rec: '2x2 block in front-left; diagonal swap without headlights.', triggers: [], steps: [{ m: "R' U R' U' y R' F' R2 U' R' U R' F R F", d: 'Quick y rotation mid-alg.' }] },
+  { id: 'pll_na', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Na-Perm', mask: 'PLL', alg: "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", rec: 'Two opposite 2x1 bars sitting on the right side.', triggers: [], steps: [{ m: "R U R' U", d: 'Setup into Jb-Perm.' }, { m: "R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", d: 'Jb-Perm + undo setup.' }] },
+  { id: 'pll_nb', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Nb-Perm', mask: 'PLL', alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R", rec: 'Two opposite 2x1 bars sitting on the left side.', triggers: [], steps: [{ m: "R' U R U' R' F' U' F R U R' F R' F' R U' R", d: 'Rotationless symmetry.' }] },
+  { id: 'pll_ga', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Ga-Perm', mask: 'PLL', alg: "R2 U R' U R' U' R U' R2 U' D R' U R D'", rec: 'Headlights Left + 2x1 bar in front-right.', triggers: [], steps: [{ m: "R2 U R' U R' U' R U' R2", d: 'Cycle front-right corners.' }, { m: "U' D R' U R D'", d: 'Simultaneous U\'/D flick.' }] },
+  { id: 'pll_gb', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Gb-Perm', mask: 'PLL', alg: "R' U' R U D' R2 U R' U R U' R U' R2 D", rec: 'Headlights Left + 2x1 bar in back-right.', triggers: [], steps: [{ m: "R' U' R U D'", d: 'Open with simultaneous U/D\'.' }, { m: "R2 U R' U R U' R U' R2 D", d: 'Close with D flick.' }] },
+  { id: 'pll_gc', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Gc-Perm', mask: 'PLL', alg: "R2 U' R U' R U R' U R2 U D' R U' R' D", rec: 'Headlights Left + 2x1 bar on right-back.', triggers: [], steps: [{ m: "R2 U' R U' R U R' U R2", d: 'Prepare top layer.' }, { m: "U D' R U' R' D", d: 'Simultaneous U/D\' flick.' }] },
+  { id: 'pll_gd', method: 'CFOP', stage: 'Full 21 PLL', name: 'PLL: Gd-Perm', mask: 'PLL', alg: "R U R' U' D R2 U' R U' R' U R' U R2 D'", rec: 'Headlights Left + 2x1 bar on front-left.', triggers: [], steps: [{ m: "R U R' U' D", d: 'Sexy-style opener + D.' }, { m: "R2 U' R U' R' U R' U R2 D'", d: 'Finish with D\'.' }] },
+
+  // ---- ROUX ----
+  { id: 'roux_fb1', method: 'ROUX', stage: 'FB', name: 'FB: 1x2x3 Left Block Intro', mask: 'ROUX_FB', alg: "D' R' F' U' R2", rec: 'Build a freeform 1x2x3 block on the Left face without building a Cross.', triggers: [], steps: [{ m: "D' R' F' U' R2", d: 'Pair a 1x2x2 square then attach the final edge-corner.' }] },
+  { id: 'roux_fb2', method: 'ROUX', stage: 'FB', name: 'FB: Pair & Attach', mask: 'ROUX_FB', alg: "L' U' L F' L' F", rec: 'Preserve the DL edge while slotting the front-left pair.', triggers: [], steps: [{ m: "L' U' L", d: 'Slot back-left pair.' }, { m: "F' L' F", d: 'Attach front edge.' }] },
+  { id: 'roux_sb1', method: 'ROUX', stage: 'SB', name: 'SB: Wide <r,R,U> Build', mask: 'ROUX_SB', alg: "r U R' U' r' U R", rec: 'Build the Right 1x2x3 block using only <R, r, M, U> to keep FB intact.', triggers: [], steps: [{ m: "r U R' U' r' U R", d: 'Wide turns shift the M-slice freely without touching FB.' }] },
+  { id: 'roux_sb2', method: 'ROUX', stage: 'SB', name: 'SB: M-Slice DR Insert', mask: 'ROUX_SB', alg: "R' U' R M' U2 M", rec: 'Drop the DR edge with M-slice while finishing the right pair.', triggers: [], steps: [{ m: "R' U' R", d: 'Insert right-side pair.' }, { m: "M' U2 M", d: 'Flip DR edge into place.' }] },
+  { id: 'cmll_o', method: 'ROUX', stage: 'CMLL', name: 'CMLL: O (Oriented)', mask: 'CMLL', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", rec: 'All 4 top corners oriented; swap adjacent corners ignoring M-slice.', triggers: [], steps: [{ m: "R U R' U' R' F R2 U' R' U' R U R' F'", d: 'Standard T-Perm works as CMLL O.' }] },
+  { id: 'cmll_h', method: 'ROUX', stage: 'CMLL', name: 'CMLL: H (Double Sune)', mask: 'CMLL', alg: "R U R' U R U' R' U R U2 R'", rec: 'Headlights front and back; ignore M edges.', triggers: [], steps: [{ m: "R U R' U R U' R' U R U2 R'", d: 'Fast double Sune.' }] },
+  { id: 'cmll_t', method: 'ROUX', stage: 'CMLL', name: 'CMLL: T-Case', mask: 'CMLL', alg: "r U R' U' r' F R F'", rec: 'Classic wide T-shape CMLL.', triggers: [], steps: [{ m: "r U R' U' r' F R F'", d: 'Ultra fast 8-mover.' }] },
+  { id: 'cmll_u', method: 'ROUX', stage: 'CMLL', name: 'CMLL: U-Case', mask: 'CMLL', alg: "R2 D R' U2 R D' R' U2 R'", rec: 'Two corners up on back, headlights in front.', triggers: [], steps: [{ m: "R2 D R' U2 R D' R' U2 R'", d: 'Same as OCLL U.' }] },
+  { id: 'cmll_s', method: 'ROUX', stage: 'CMLL', name: 'CMLL: Sune', mask: 'CMLL', alg: "R U R' U R U2 R'", rec: 'One yellow corner up at front-left.', triggers: [], steps: [{ m: "R U R' U R U2 R'", d: 'Fastest CMLL trigger.' }] },
+  { id: 'cmll_pi', method: 'ROUX', stage: 'CMLL', name: 'CMLL: Pi', mask: 'CMLL', alg: "R U2 R2 U' R2 U' R2 U2 R", rec: 'Headlights left, opposite corners right.', triggers: [], steps: [{ m: "R U2 R2 U' R2 U' R2 U2 R", d: 'Rolling R2 trigger.' }] },
+  { id: 'lse_eo', method: 'ROUX', stage: 'LSE', name: 'LSE 4a: Arrow EO', mask: 'EDGES', alg: "M' U M U2 M' U M", rec: 'Flip bad edges so only yellow/white stickers face up and down.', triggers: [], steps: [{ m: "M' U M", d: 'Cycle 2 bad edges onto U.' }, { m: "U2 M' U M", d: 'Orient all 6 edges cleanly.' }] },
+  { id: 'lse_ulur', method: 'ROUX', stage: 'LSE', name: 'LSE 4b: UL/UR Insert', mask: 'EDGES', alg: "M2 U M2 U2 M2 U M2", rec: 'Solve the Left and Right top edges onto U while preserving EO.', triggers: [], steps: [{ m: 'M2 U M2 U2 M2 U M2', d: 'Opposite swap across the M-slice.' }] },
+  { id: 'lse_4c', method: 'ROUX', stage: 'LSE', name: 'LSE 4c: M-Slice Dots', mask: 'EDGES', alg: "M2 U2 M2", rec: 'Swap opposite M-slice edge pairs to finish the solve in 3 moves.', triggers: [], steps: [{ m: 'M2 U2 M2', d: 'Final 3-move Roux finish.' }] },
+
+  // ---- ZB ----
+  { id: 'zbls_1', method: 'ZB', stage: 'ZBLS', name: 'ZBLS: Sledgehammer EO', mask: 'F2L', alg: "R' F R F'", rec: 'Insert the last F2L pair while flipping top edges into a cross.', triggers: [], steps: [{ m: "R' F R F'", d: 'Simultaneously slots F2L and completes EO.' }] },
+  { id: 'zbls_2', method: 'ZB', stage: 'ZBLS', name: 'ZBLS: Hedgeslammer', mask: 'F2L', alg: "F R' F' R", rec: 'Reverse Sledgehammer insert to force top EO.', triggers: [], steps: [{ m: "F R' F' R", d: 'Inserts pair from the front while orienting edges.' }] },
+  { id: 'zbls_3', method: 'ZB', stage: 'ZBLS', name: 'ZBLS: Sexy + Sledge', mask: 'F2L', alg: "R U R' U' R' F R F'", rec: 'Pair & orient when 2 adjacent edges are misoriented.', triggers: [], steps: [{ m: "R U R' U' R' F R F'", d: 'Combines two core triggers seamlessly.' }] },
+  { id: 'wv_1', method: 'ZB', stage: 'WV', name: 'WV #1: Skip OLL Direct', mask: 'OLL', alg: "R U' R'", rec: 'Top cross is already done; insert the connected pair directly to skip OLL.', triggers: [], steps: [{ m: "R U' R'", d: 'All 4 corners orient yellow on insert.' }] },
+  { id: 'wv_2', method: 'ZB', stage: 'WV', name: 'WV #2: U2 Swing', mask: 'OLL', alg: "R U2 R'", rec: 'Connected pair with 3 corners ready to orient.', triggers: [], steps: [{ m: "R U2 R'", d: 'Drops the pair while locking all 9 yellow stickers.' }] },
+  { id: 'coll_t', method: 'ZB', stage: 'COLL', name: 'COLL: T-Case', mask: 'OLL', alg: "R U2 R' U' R U' R2 U2 R U R' U R", rec: 'Solve corners while preserving top EO -> guarantees easy EPLL.', triggers: [], steps: [{ m: "R U2 R' U' R U' R2 U2 R U R' U R", d: 'Forces Ua/Ub/H/Z/Skip.' }] },
+  { id: 'coll_u', method: 'ZB', stage: 'COLL', name: 'COLL: U-Case', mask: 'OLL', alg: "R2 D R' U2 R D' R' U2 R'", rec: 'Classic D-flick COLL U.', triggers: [], steps: [{ m: "R2 D R' U2 R D' R' U2 R'", d: 'Leaves only edges to permute.' }] },
+  { id: 'zbll_h', method: 'ZB', stage: 'ZBLL', name: 'ZBLL: H-Set (1-Look LL)', mask: 'PLL', alg: "M2 U M2 U2 M2 U M2", rec: 'With EO done, ZBLL finishes the entire last layer in 1 look.', triggers: [], steps: [{ m: 'M2 U M2 U2 M2 U M2', d: 'Example H-case solving edges directly.' }] },
+  { id: 'zbll_t', method: 'ZB', stage: 'ZBLL', name: 'ZBLL: T-Set Example', mask: 'PLL', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", rec: 'Direct 1-look finish when corners & edges match T-Perm.', triggers: [], steps: [{ m: "R U R' U' R' F R2 U' R' U' R U R' F'", d: 'Full last layer solved in 1 algorithm.' }] },
+
+  // ---- ZZ ----
+  { id: 'zz_eo1', method: 'ZZ', stage: 'EOLine', name: 'ZZ: Orient 4 Front Bad Edges', mask: 'EOLINE', alg: "F R U' R' F'", rec: 'A quarter turn of F or B flips all 4 edges in that face. Good edges remain <R,U,L> solvable.', triggers: [], steps: [{ m: "F R U' R' F'", d: 'Flips 4 bad edges into good orientation.' }] },
+  { id: 'zz_eo2', method: 'ZZ', stage: 'EOLine', name: 'ZZ: Build DF/DB Line', mask: 'EOLINE', alg: "F D' B D2", rec: 'Once all edges are oriented, drop DF and DB down to complete the EOLine.', triggers: [], steps: [{ m: "F D'", d: 'Drop DF edge.' }, { m: "B D2", d: 'Drop DB edge and align the line.' }] },
+
+  // ---- LBL (Beginner) ----
+  { id: 'lbl_1', method: 'LBL', stage: 'Beginner LBL', name: 'Step 1: White Cross', mask: 'CROSS', alg: "F2 R2 U' F2", rec: 'Form the Daisy around the yellow center, then drop all 4 white edges to D.', triggers: [], steps: [{ m: "F2 R2 U' F2", d: 'Flip white edges from top straight down to bottom.' }] },
+  { id: 'lbl_2', method: 'LBL', stage: 'Beginner LBL', name: 'Step 2: First Layer Corners', mask: 'F2L', alg: "R U R' U'", rec: 'Repeat Sexy Move (R U R\' U\') until the white corner seats neatly at the bottom.', triggers: [{ label: 'Sexy Move', moves: "R U R' U'" }], steps: [{ m: "R U R' U'", d: 'Up, Left, Down, Right — the fundamental beginner trigger.' }] },
+  { id: 'lbl_3', method: 'LBL', stage: 'Beginner LBL', name: 'Step 3: Second Layer Edge (Right)', mask: 'F2L', alg: "U R U' R' U' F' U F", rec: 'Push the top edge away, lift the right corner, and re-insert both together.', triggers: [], steps: [{ m: "U R U' R'", d: 'Lift right pair.' }, { m: "U' F' U F", d: 'Reconnect and drop into right slot.' }] },
+  { id: 'lbl_4', method: 'LBL', stage: 'Beginner LBL', name: 'Step 4: Yellow Cross', mask: 'OLL', alg: "F R U R' U' F'", rec: 'Dot -> L-shape -> Line -> Yellow Cross using one repeatable sequence.', triggers: [], steps: [{ m: "F R U R' U' F'", d: 'Orients yellow edges one stage at a time.' }] },
+  { id: 'lbl_5', method: 'LBL', stage: 'Beginner LBL', name: 'Step 5: Align Yellow Edges', mask: 'PLL', alg: "R U R' U R U2 R' U", rec: 'Match all 4 top edge colors with their side centers using Sune.', triggers: [], steps: [{ m: "R U R' U R U2 R' U", d: 'Cycles 3 top edges counter-clockwise.' }] },
+  { id: 'lbl_6', method: 'LBL', stage: 'Beginner LBL', name: 'Step 6: Position Yellow Corners', mask: 'PLL', alg: "U R U' L' U R' U' L", rec: 'Keep one correct corner at front-right and cycle the other three.', triggers: [], steps: [{ m: "U R U' L' U R' U' L", d: 'Niklas trigger cycles 3 corners without flipping them.' }] },
+  { id: 'lbl_7', method: 'LBL', stage: 'Beginner LBL', name: 'Step 7: Orient Final Corners', mask: 'OLL', alg: "R' D' R D R' D' R D", rec: 'Hold cube steady; repeat R\' D\' R D until yellow faces up, then rotate U only.', triggers: [], steps: [{ m: "R' D' R D", d: 'Twists the front-right corner cleanly.' }, { m: "R' D' R D", d: 'Second repeat completes orientation.' }] }
+];
+
+/* ============================================================================
+   5. DYNAMIC 2D SVG DIAGRAMS (Top-View + 2-Sided Recognition)
+   100% computed from applying inverse(alg) to a fresh solved state.
+   ============================================================================ */
+function renderTopViewSVG(algStr, colors, size = 92) {
+  const st = createSolvedState();
+  applyAlgToState(st, invertAlg(algStr));
+  const c = code => (code ? (colors[code] || '#555') : '#555');
+  const pad = 12;
+  const cell = (size - pad * 2) / 3;
+  const strip = 6;
+  let out = '';
+
+  // Top U face (+y, idx 2)
+  for (let z = -1; z <= 1; z++) {
+    for (let x = -1; x <= 1; x++) {
+      const px = pad + (x + 1) * cell;
+      const py = pad + (z + 1) * cell;
+      out += `<rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="${(cell-1.4).toFixed(1)}" height="${(cell-1.4).toFixed(1)}" rx="1.5" fill="${c(getSticker(st, x, 1, z, 2))}" stroke="#111" stroke-width="0.9"/>`;
+    }
+  }
+  // Back (-z, 5), Front (+z, 4), Left (-x, 1), Right (+x, 0)
+  for (let x = -1; x <= 1; x++) {
+    const px = pad + (x + 1) * cell;
+    out += `<rect x="${px.toFixed(1)}" y="${(pad - strip - 2).toFixed(1)}" width="${(cell-1.4).toFixed(1)}" height="${strip}" rx="1" fill="${c(getSticker(st, x, 1, -1, 5))}" stroke="#111" stroke-width="0.7"/>`;
+    out += `<rect x="${px.toFixed(1)}" y="${(pad + 3*cell + 1).toFixed(1)}" width="${(cell-1.4).toFixed(1)}" height="${strip}" rx="1" fill="${c(getSticker(st, x, 1, 1, 4))}" stroke="#111" stroke-width="0.7"/>`;
+  }
+  for (let z = -1; z <= 1; z++) {
+    const py = pad + (z + 1) * cell;
+    out += `<rect x="${(pad - strip - 2).toFixed(1)}" y="${py.toFixed(1)}" width="${strip}" height="${(cell-1.4).toFixed(1)}" rx="1" fill="${c(getSticker(st, -1, 1, z, 1))}" stroke="#111" stroke-width="0.7"/>`;
+    out += `<rect x="${(pad + 3*cell + 1).toFixed(1)}" y="${py.toFixed(1)}" width="${strip}" height="${(cell-1.4).toFixed(1)}" rx="1" fill="${c(getSticker(st, 1, 1, z, 0))}" stroke="#111" stroke-width="0.7"/>`;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
+}
+
+function renderTwoSidedSVG(algStr, colors, size = 140) {
+  const st = createSolvedState();
+  applyAlgToState(st, invertAlg(algStr));
+  const c = code => (code ? (colors[code] || '#555') : '#555');
+  // Isometric 2-sided view: U top + F front + R right ONLY (no Back/Left peeking)
+  const cx = size / 2, topY = 18;
+  const dx = 18, dy = 10, dz = 18;
+  const poly = (pts, fill) => `<polygon points="${pts.map(p => p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${fill}" stroke="#111" stroke-width="1"/>`;
+  let out = '';
+  // U face
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const gx = col - 1, gz = row - 1;
+      const sx = cx + (col - row) * dx;
+      const sy = topY + (col + row) * dy;
+      out += poly([[sx, sy], [sx + dx, sy + dy], [sx, sy + dy * 2], [sx - dx, sy + dy]], c(getSticker(st, gx, 1, gz, 2)));
+    }
+  }
+  // Front-Left face (F: z=+1, idx 4) — top 2 rows
+  for (let col = 0; col < 3; col++) {
+    const sx = cx + (col - 3) * dx;
+    const sy = topY + (col + 3) * dy;
+    out += poly([[sx, sy], [sx + dx, sy + dy], [sx + dx, sy + dy + dz], [sx, sy + dz]], c(getSticker(st, col - 1, 1, 1, 4)));
+    out += poly([[sx, sy + dz], [sx + dx, sy + dy + dz], [sx + dx, sy + dy + dz*2], [sx, sy + dz*2]], c(getSticker(st, col - 1, 0, 1, 4)));
+  }
+  // Front-Right face (R: x=+1, idx 0) — top 2 rows
+  for (let row = 0; row < 3; row++) {
+    const sx = cx + (3 - row) * dx;
+    const sy = topY + (3 + row) * dy;
+    out += poly([[sx, sy], [sx - dx, sy + dy], [sx - dx, sy + dy + dz], [sx, sy + dz]], c(getSticker(st, 1, 1, 1 - row, 0)));
+    out += poly([[sx, sy + dz], [sx - dx, sy + dy + dz], [sx - dx, sy + dy + dz*2], [sx, sy + dz*2]], c(getSticker(st, 1, 0, 1 - row, 0)));
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
+}
+
+/* ============================================================================
+   6. GLOBAL APP STATE & PERSISTENCE
+   ============================================================================ */
+let cubeState = createSolvedState();
+let undoStack = [];
+let redoStack = [];
+let mode = 'train';
+let selectedMethod = 'CFOP';
+let activeCase = CURRICULUM.find(c => c.id === 'f2l_i1');
+let learned = new Set();
+let solves = [];
+let mask = 'FULL';
+let xray = false;
+let kbdTurn = false;
+let theme = 'dark';
+
+let skinId = 'gan16';
+let cfg = { ...SKINS[0] };
+
+// Playback
+let pbTokens = [];
+let pbIdx = 0;
+let pbPlaying = false;
+let pbTimer = null;
+let hintMove = null;
+let expectedSol = [];
+let currentScramble = '';
+
+// Timer
+let tState = 'idle'; // idle | hold | ready | running
+let tStart = 0;
+let tInt = null;
+let tHold = null;
+let tMoves = 0;
+let lastSolveStart = 0;
+
+// Quiz
+let quizPool = 'pll';
+let quizCur = null;
+let quizAns = false;
+let quizStats = { correct: 0, total: 0, streak: 0, times: [] };
+let quizStartTs = 0;
+
+// Library
+let libQuery = '';
+let libFilter = 'ALL';
+
+function loadLS() {
+  try {
+    const l = localStorage.getItem('kubik_en_learned'); if (l) learned = new Set(JSON.parse(l));
+    const s = localStorage.getItem('kubik_en_solves'); if (s) solves = JSON.parse(s);
+    const th = localStorage.getItem('kubik_en_theme');
+    if (th === 'light') { theme = 'light'; document.documentElement.setAttribute('data-theme', 'light'); }
+  } catch (e) {}
+}
+function saveLS() {
+  try {
+    localStorage.setItem('kubik_en_learned', JSON.stringify([...learned]));
+    localStorage.setItem('kubik_en_solves', JSON.stringify(solves.slice(0, 120)));
+    localStorage.setItem('kubik_en_theme', theme);
+  } catch (e) {}
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ============================================================================
+   7. ZERO-DEPENDENCY 3D CANVAS ENGINE (HiDPI + MagLev Physics + X-Ray Core)
+   ============================================================================ */
+const canvas = document.getElementById('cubeCanvas');
+const ctx = canvas.getContext('2d');
+
+let yaw = -0.56, pitch = 0.44, tYaw = -0.56, tPitch = 0.44;
+let zoom = 1.0, tZoom = 1.0;
+let animQ = [];
+let curAnim = null;
+let magFlash = 0;
+let snapTimer = null;
+let renderedQuads = [];
+
+let orbiting = false, layerDragging = false;
+let dsX = 0, dsY = 0, lpX = 0, lpY = 0;
+let picked = null, dragInfo = null;
+
+function resizeCanvas() {
+  const wrap = document.getElementById('canvasWrap');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  canvas.width = Math.max(1, Math.floor(w * dpr));
+  canvas.height = Math.max(1, Math.floor(h * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function rotPt(x, y, z, axis, ang) {
+  const c = Math.cos(ang), s = Math.sin(ang);
+  if (axis === 0) return [x, y * c - z * s, y * s + z * c];
+  if (axis === 1) return [x * c + z * s, y, -x * s + z * c];
+  return [x * c - y * s, x * s + y * c, z];
+}
+
+function project(px, py, pz, w, h, scale) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const x1 = px * cy + pz * sy;
+  const z1 = -px * sy + pz * cy;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const y2 = py * cp - z1 * sp;
+  const z2 = py * sp + z1 * cp;
+  const dist = 7.4;
+  const f = dist / (dist - z2);
+  return { x: w / 2 + x1 * scale * f, y: h / 2 - y2 * scale * f, z: z2, f };
+}
+
+function shadeHex(hex, f) {
+  if (!hex || hex[0] !== '#') return hex;
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * f)));
+  const g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * f)));
+  const b = Math.min(255, Math.max(0, Math.round((n & 255) * f)));
+  return `rgb(${r},${g},${b})`;
+}
+
+function isMaskedPiece(p, colorCode) {
+  if (mask === 'FULL') return false;
+  const isCorner = (Math.abs(p.hx) + Math.abs(p.hy) + Math.abs(p.hz)) === 3;
+  const isEdge = (Math.abs(p.hx) + Math.abs(p.hy) + Math.abs(p.hz)) === 2;
+  if (mask === 'CROSS') return !(p.hy === -1 && (p.hx === 0 || p.hz === 0));
+  if (mask === 'XCROSS') return !(p.hy === -1 && (p.hx === 0 || p.hz === 0)) && !(p.hx === 1 && p.hz === 1 && p.hy <= 0);
+  if (mask === 'XXCROSS') return !(p.hy === -1 && (p.hx === 0 || p.hz === 0)) && !(p.hz === 1 && p.hy <= 0);
+  if (mask === 'F2L') return p.hy === 1;
+  if (mask === 'OLL') return colorCode !== 'U';
+  if (mask === 'PLL') return false;
+  if (mask === 'ROUX_FB') return p.hx !== -1;
+  if (mask === 'ROUX_SB') return p.hx === 0 && p.hy === 1;
+  if (mask === 'CMLL') return !isCorner && p.hy === 1;
+  if (mask === 'EOLINE') return !(p.hy === -1 && p.hx === 0) && !isEdge;
+  if (mask === 'CORNERS') return !isCorner;
+  if (mask === 'EDGES') return !isEdge;
+  return false;
+}
+
+const FNORM = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const FVERT = [
+  [[0.5,-0.5,0.5],[0.5,-0.5,-0.5],[0.5,0.5,-0.5],[0.5,0.5,0.5]],
+  [[-0.5,-0.5,-0.5],[-0.5,-0.5,0.5],[-0.5,0.5,0.5],[-0.5,0.5,-0.5]],
+  [[-0.5,0.5,0.5],[0.5,0.5,0.5],[0.5,0.5,-0.5],[-0.5,0.5,-0.5]],
+  [[-0.5,-0.5,-0.5],[0.5,-0.5,-0.5],[0.5,-0.5,0.5],[-0.5,-0.5,0.5]],
+  [[-0.5,-0.5,0.5],[0.5,-0.5,0.5],[0.5,0.5,0.5],[-0.5,0.5,0.5]],
+  [[0.5,-0.5,-0.5],[-0.5,-0.5,-0.5],[-0.5,0.5,-0.5],[0.5,0.5,-0.5]]
+];
+
+function drawXrayCore(w, h, scale) {
+  const c = project(0, 0, 0, w, h, scale);
+  const r = scale * 0.56 * c.f;
+  const col = cfg.coreColor || '#22d3ee';
+  const pulse = 1 + magFlash * 0.14;
+
+  // 6 Axial Spider Rods
+  ctx.save();
+  ctx.strokeStyle = cfg.maglev ? col : '#94a3b8';
+  ctx.lineWidth = 3;
+  ctx.globalAlpha = 0.72;
+  const axes = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  for (const a of axes) {
+    const p = project(a[0] * 0.95, a[1] * 0.95, a[2] * 0.95, w, h, scale);
+    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+  }
+
+  // Dual MagLev Rings or Steel Coil Springs
+  if (cfg.maglev) {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 3.5;
+    ctx.globalAlpha = 0.85 + magFlash * 0.15;
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y - r * 0.22, r * 0.8 * pulse, r * 0.28, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(c.x, c.y + r * 0.22, r * 0.8 * pulse, r * 0.28, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#a1a1aa';
+    ctx.lineWidth = 2.5;
+    for (let i = -2; i <= 2; i++) {
+      ctx.beginPath();
+      ctx.arc(c.x + i * 7, c.y, r * 0.28, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  // Spherical Ball-Core Hub
+  const grad = ctx.createRadialGradient(c.x - r * 0.2, c.y - r * 0.2, 2, c.x, c.y, r * 0.62 * pulse);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.5, col);
+  grad.addColorStop(1, '#111318');
+  ctx.globalAlpha = 0.92;
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(c.x, c.y, r * 0.56 * pulse, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawFrame() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  const scale = Math.min(w, h) * 0.21 * zoom;
+  ctx.clearRect(0, 0, w, h);
+
+  // Soft floor shadow
+  const shY = h / 2 + scale * 1.98;
+  const shG = ctx.createRadialGradient(w / 2, shY, 6, w / 2, shY, scale * 1.65);
+  shG.addColorStop(0, theme === 'light' ? 'rgba(0,0,0,0.16)' : 'rgba(0,0,0,0.48)');
+  shG.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shG;
+  ctx.beginPath();
+  ctx.ellipse(w / 2, shY, scale * 1.6, scale * 0.32, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (xray) drawXrayCore(w, h, scale);
+
+  const aAxis = curAnim ? curAnim.axis : (dragInfo ? dragInfo.axis : -1);
+  const aAng = curAnim ? curAnim.cur : (dragInfo ? dragInfo.angle : 0);
+  const aMatch = curAnim ? curAnim.match : (dragInfo ? dragInfo.match : null);
+
+  const gap = 0.032;
+  const quads = [];
+  for (const p of cubeState) {
+    const mov = aMatch && aMatch(p);
+    for (let fi = 0; fi < 6; fi++) {
+      let [nx, ny, nz] = FNORM[fi];
+      if (mov) [nx, ny, nz] = rotPt(nx, ny, nz, aAxis, aAng);
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const nx1 = nx * cy + nz * sy;
+      const nz1 = -nx * sy + nz * cy;
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const ny2 = ny * cp - nz1 * sp;
+      const nz2 = ny * sp + nz1 * cp;
+      if (!xray && nz2 < -0.02) continue;
+
+      const verts = FVERT[fi].map(v => {
+        let vx = p.x + v[0] * (1 - gap * 2);
+        let vy = p.y + v[1] * (1 - gap * 2);
+        let vz = p.z + v[2] * (1 - gap * 2);
+        if (mov) [vx, vy, vz] = rotPt(vx, vy, vz, aAxis, aAng);
+        return project(vx, vy, vz, w, h, scale);
+      });
+      const avgZ = (verts[0].z + verts[1].z + verts[2].z + verts[3].z) * 0.25;
+      quads.push({ verts, avgZ, code: p.c[fi], p, fi, nx: nx1, ny: ny2, nz: nz2 });
+    }
+  }
+  quads.sort((a, b) => a.avgZ - b.avgZ);
+  renderedQuads = quads;
+
+  const alpha = xray ? 0.34 : 1.0;
+  const lx = -0.35, ly = 0.65, lz = 0.68;
+
+  for (const q of quads) {
+    const v = q.verts;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(v[0].x, v[0].y);
+    ctx.lineTo(v[1].x, v[1].y);
+    ctx.lineTo(v[2].x, v[2].y);
+    ctx.lineTo(v[3].x, v[3].y);
+    ctx.closePath();
+
+    const dot = Math.max(0.26, q.nx * lx + q.ny * ly + q.nz * lz);
+    const shade = cfg.finish === 'matte' ? (0.76 + dot * 0.24) : (0.72 + dot * 0.32);
+
+    if (!q.code) {
+      ctx.fillStyle = shadeHex(cfg.internal || '#1a1c20', 0.85);
+      ctx.fill();
+      ctx.restore();
+      continue;
+    }
+
+    const masked = isMaskedPiece(q.p, q.code);
+    const hex = masked ? '#2f343c' : (cfg.colors[q.code] || '#888');
+
+    if (cfg.finish === 'stickered' || cfg.finish === 'carbon') {
+      ctx.fillStyle = cfg.finish === 'carbon' ? '#181a1f' : '#121212';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+
+      const cx = (v[0].x + v[1].x + v[2].x + v[3].x) * 0.25;
+      const cy = (v[0].y + v[1].y + v[2].y + v[3].y) * 0.25;
+      const ins = 0.80;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const px = cx + (v[i].x - cx) * ins;
+        const py = cy + (v[i].y - cy) * ins;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      if (cfg.finish === 'carbon') {
+        ctx.fillStyle = '#202329';
+        ctx.fill();
+        ctx.strokeStyle = shadeHex(hex, shade);
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = shadeHex(hex, shade);
+        ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = shadeHex(hex, shade);
+      ctx.fill();
+      ctx.strokeStyle = xray ? 'rgba(255,255,255,0.28)' : 'rgba(10,12,15,0.62)';
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
+
+      // Dynamic UV gloss sheen
+      if (cfg.uvGloss > 25 && !masked && q.nz > 0.22) {
+        const g = ctx.createLinearGradient(v[0].x, v[0].y, v[2].x, v[2].y);
+        const sa = Math.max(0, (q.nz - 0.22) * (cfg.uvGloss / 100) * 0.32);
+        g.addColorStop(0, `rgba(255,255,255,${sa})`);
+        g.addColorStop(0.5, 'rgba(255,255,255,0)');
+        g.addColorStop(1, `rgba(255,255,255,${sa * 0.45})`);
+        ctx.fillStyle = g;
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Subtle magnetic snap ring
+  if (magFlash > 0.02 && cfg.magnetStrength > 0) {
+    const c = project(0, 0, 0, w, h, scale);
+    ctx.save();
+    ctx.strokeStyle = cfg.coreColor || '#e85d22';
+    ctx.globalAlpha = magFlash * 0.5;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, scale * (1.84 + (1 - magFlash) * 0.18), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (hintMove) drawHintOverlay(hintMove, w, h, scale);
+}
+
+function drawHintOverlay(tok, w, h, scale) {
+  const pm = parseMove(tok);
+  if (!pm) return;
+  const d = pm.angleSign > 0 ? 1 : -1;
+  let pts;
+  if (pm.base === 'R' || pm.base === 'r') pts = d < 0 ? [[1.15,-0.75,0.75],[1.15,0.75,0.75],[1.15,0.75,-0.75]] : [[1.15,0.75,-0.75],[1.15,0.75,0.75],[1.15,-0.75,0.75]];
+  else if (pm.base === 'L' || pm.base === 'l') pts = d > 0 ? [[-1.15,0.75,0.75],[-1.15,-0.75,0.75]] : [[-1.15,-0.75,0.75],[-1.15,0.75,0.75]];
+  else if (pm.base === 'U' || pm.base === 'u') pts = d < 0 ? [[0.75,1.15,0.75],[-0.75,1.15,0.75]] : [[-0.75,1.15,0.75],[0.75,1.15,0.75]];
+  else if (pm.base === 'D' || pm.base === 'd') pts = d > 0 ? [[-0.75,-1.15,0.75],[0.75,-1.15,0.75]] : [[0.75,-1.15,0.75],[-0.75,-1.15,0.75]];
+  else if (pm.base === 'F' || pm.base === 'f') pts = d < 0 ? [[-0.75,0.75,1.5],[0.75,0.75,1.5],[0.75,-0.75,1.5]] : [[0.75,0.75,1.5],[-0.75,0.75,1.5],[-0.75,-0.75,1.5]];
+  else pts = [[0,0.8,1.3],[0,-0.8,1.3]];
+
+  const pp = pts.map(p => project(p[0], p[1], p[2], w, h, scale));
+  ctx.save();
+  ctx.strokeStyle = '#e85d22';
+  ctx.fillStyle = '#e85d22';
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(pp[0].x, pp[0].y);
+  for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i].x, pp[i].y);
+  ctx.stroke();
+
+  const last = pp[pp.length - 1], prev = pp[pp.length - 2];
+  const ang = Math.atan2(last.y - prev.y, last.x - prev.x);
+  ctx.beginPath();
+  ctx.moveTo(last.x, last.y);
+  ctx.lineTo(last.x - 10 * Math.cos(ang - 0.5), last.y - 10 * Math.sin(ang - 0.5));
+  ctx.lineTo(last.x - 10 * Math.cos(ang + 0.5), last.y - 10 * Math.sin(ang + 0.5));
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#161a1f';
+  ctx.fillRect(pp[0].x - 15, pp[0].y - 22, 30, 17);
+  ctx.strokeStyle = '#e85d22';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(pp[0].x - 15, pp[0].y - 22, 30, 17);
+  ctx.fillStyle = '#fff';
+  ctx.font = '700 10px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(tok, pp[0].x, pp[0].y - 13.5);
+  ctx.restore();
+}
+
+function showSnap(deg) {
+  const el = document.getElementById('hudSnap');
+  el.textContent = cfg.magnetStrength > 0 ? `MAG SNAP • ${Math.round(deg)}°` : `NO MAG • ${Math.round(deg)}°`;
+  el.style.opacity = '1';
+  clearTimeout(snapTimer);
+  snapTimer = setTimeout(() => { el.style.opacity = '0'; }, 800);
+}
+
+function loop() {
+  yaw += (tYaw - yaw) * 0.14;
+  pitch += (tPitch - pitch) * 0.14;
+  zoom += (tZoom - zoom) * 0.14;
+  if (magFlash > 0) magFlash = Math.max(0, magFlash - 0.045);
+
+  if (!curAnim && animQ.length > 0) curAnim = animQ.shift();
+  if (curAnim) {
+    const diff = curAnim.target - curAnim.cur;
+    if (Math.abs(diff) <= curAnim.speed) {
+      curAnim.cur = curAnim.target;
+      if (curAnim.commit && curAnim.token) applyMoveToState(cubeState, curAnim.token);
+      if (cfg.magnetStrength >= 50) magFlash = 0.85;
+      AudioEngine.playTurn(cfg, true);
+      const cb = curAnim.onDone;
+      curAnim = null;
+      updateHud();
+      if (cb) cb();
+    } else {
+      curAnim.cur += Math.sign(diff) * curAnim.speed;
+    }
+  }
+  drawFrame();
+  requestAnimationFrame(loop);
+}
+
+/* ============================================================================
+   8. POINTER DRAG-TO-TURN, ORBIT, ZOOM, RESET
+   ============================================================================ */
+function inQuad(px, py, v) {
+  let ok = false;
+  for (let i = 0, j = 3; i < 4; j = i++) {
+    const xi = v[i].x, yi = v[i].y, xj = v[j].x, yj = v[j].y;
+    if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi + 1e-6) + xi)) ok = !ok;
+  }
+  return ok;
+}
+
+canvas.addEventListener('pointerdown', e => {
+  const r = canvas.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  dsX = lpX = x; dsY = lpY = y;
+  canvas.setPointerCapture(e.pointerId);
+  if (e.button === 2 || curAnim) { orbiting = true; return; }
+  const hit = [...renderedQuads].reverse().find(q => q.code && inQuad(x, y, q.verts));
+  if (hit) { picked = hit; layerDragging = true; dragInfo = null; }
+  else orbiting = true;
+});
+
+canvas.addEventListener('pointermove', e => {
+  const r = canvas.getBoundingClientRect();
+  const x = e.clientX - r.left, y = e.clientY - r.top;
+  const dx = x - lpX, dy = y - lpY;
+  lpX = x; lpY = y;
+
+  if (orbiting) {
+    tYaw += dx * 0.011;
+    tPitch = Math.max(-1.25, Math.min(1.25, tPitch + dy * 0.011));
+    return;
+  }
+  if (layerDragging && picked) {
+    const tdx = x - dsX, tdy = y - dsY;
+    if (!dragInfo && Math.hypot(tdx, tdy) > 7) {
+      const horiz = Math.abs(tdx) >= Math.abs(tdy);
+      const p = picked.p, fi = picked.fi;
+      let axis = 1, match = q => q.y === p.y;
+      if (fi === 2 || fi === 3) { axis = horiz ? 2 : 0; match = axis === 2 ? (q => q.z === p.z) : (q => q.x === p.x); }
+      else if (horiz) { axis = 1; match = q => q.y === p.y; }
+      else { axis = (fi === 4 || fi === 5) ? 0 : 2; match = axis === 0 ? (q => q.x === p.x) : (q => q.z === p.z); }
+      dragInfo = { axis, match, angle: 0, horiz };
+    }
+    if (dragInfo) dragInfo.angle += (dragInfo.horiz ? dx : -dy) * 0.012;
+  }
+});
+
+canvas.addEventListener('pointerup', () => {
+  if (layerDragging && dragInfo) {
+    const ang = dragInfo.angle, deg = Math.abs(ang * 180 / Math.PI);
+    const thresh = cfg.magnetStrength > 0 ? Math.max(12, 34 - cfg.magnetStrength * 0.2) : 45;
+    let tok = null, target = 0;
+    if (deg >= thresh) {
+      const dir = Math.sign(ang);
+      target = dir * Math.PI * 0.5;
+      const ax = dragInfo.axis, p = picked.p;
+      if (ax === 0) tok = p.x === 1 ? (dir < 0 ? 'R' : "R'") : p.x === -1 ? (dir > 0 ? 'L' : "L'") : (dir > 0 ? 'M' : "M'");
+      else if (ax === 1) tok = p.y === 1 ? (dir < 0 ? 'U' : "U'") : p.y === -1 ? (dir > 0 ? 'D' : "D'") : (dir > 0 ? 'E' : "E'");
+      else tok = p.z === 1 ? (dir < 0 ? 'F' : "F'") : p.z === -1 ? (dir > 0 ? 'B' : "B'") : (dir < 0 ? 'S' : "S'");
+      showSnap(deg);
+    }
+    const spd = 0.09 + (cfg.turnSpeed / 100) * 0.24;
+    curAnim = {
+      axis: dragInfo.axis, match: dragInfo.match, cur: ang, target, speed: spd,
+      token: tok, commit: !!tok,
+      onDone: () => { if (tok) recordMove(tok); }
+    };
+  }
+  orbiting = false; layerDragging = false; picked = null; dragInfo = null;
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  tZoom = Math.max(0.65, Math.min(1.5, tZoom - e.deltaY * 0.0008));
+}, { passive: false });
+canvas.addEventListener('dblclick', () => { tYaw = -0.56; tPitch = 0.44; tZoom = 1.0; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ============================================================================
+   9. MOVE EXECUTION, UNDO/REDO, HINT, PLAYBACK
+   ============================================================================ */
+function queueMove(tok, record = true, onDone = null) {
+  const pm = parseMove(tok);
+  if (!pm) return;
+  const spdMul = parseFloat(document.getElementById('playSpeed').value || '1');
+  const spd = (0.09 + (cfg.turnSpeed / 100) * 0.22) * spdMul;
+  animQ.push({
+    axis: pm.axis, match: pm.match, cur: 0,
+    target: pm.angleSign * (Math.PI * 0.5) * pm.turns,
+    speed: spd, token: pm.token, commit: true,
+    onDone: () => { if (record) recordMove(pm.token); if (onDone) onDone(); }
+  });
+}
+
+function recordMove(tok) {
+  if (undoStack.length === 0) lastSolveStart = performance.now();
+  undoStack.push(tok);
+  redoStack = [];
+  if (tState === 'running') tMoves++;
+  if (expectedSol.length > 0) {
+    if (expectedSol[0] === tok) expectedSol.shift();
+    else expectedSol.unshift(invertMove(tok));
+  }
+  if (tState === 'running' && isStateSolved(cubeState)) stopTimer(true);
+  updateHud();
+}
+
+function manualMove(tok) {
+  hintMove = null;
+  queueMove(tok, true);
+}
+
+function undoMove() {
+  if (undoStack.length === 0) return toast('Nothing to undo');
+  const last = undoStack.pop();
+  redoStack.push(last);
+  queueMove(invertMove(last), false);
+  updateHud();
+}
+
+function redoMove() {
+  if (redoStack.length === 0) return toast('Nothing to redo');
+  const nxt = redoStack.pop();
+  undoStack.push(nxt);
+  queueMove(nxt, false);
+  updateHud();
+}
+
+function resetCubeSolved() {
+  stopPlayback();
+  animQ = []; curAnim = null;
+  cubeState = createSolvedState();
+  undoStack = []; redoStack = []; expectedSol = []; hintMove = null;
+  updateHud();
+  toast('Cube reset to solved');
+}
+
+function showHint() {
+  if (isStateSolved(cubeState)) return toast('Cube is already solved');
+  if (expectedSol.length === 0) return toast('Generate a scramble or pick a case first');
+  hintMove = expectedSol[0];
+  toast(`Hint: ${hintMove}`);
+}
+
+function updateHud() {
+  const solved = isStateSolved(cubeState);
+  document.getElementById('hudStatusText').textContent = solved ? 'SOLVED' : 'ACTIVE';
+  document.getElementById('hudStatus').classList.toggle('solved', solved);
+  document.getElementById('hudMoves').textContent = undoStack.length;
+  const elapsedSec = Math.max(0.5, (performance.now() - (lastSolveStart || performance.now())) / 1000);
+  document.getElementById('hudTps').textContent = undoStack.length ? (undoStack.length / elapsedSec).toFixed(1) : '0.0';
+  document.getElementById('hudStage').textContent = activeCase ? `${activeCase.method} / ${activeCase.stage}` : 'FREE';
+
+  const sm = document.getElementById('scrambleMode').value;
+  const extra = document.getElementById('hudExtra');
+  if (sm === 'zz' || (activeCase && activeCase.method === 'ZZ')) {
+    extra.style.display = 'inline-flex';
+    extra.innerHTML = `<span>BAD EDGES:</span><strong style="color:var(--warn)">${countBadEdges(cubeState)}</strong>`;
+  } else {
+    extra.style.display = 'none';
+  }
+}
+
+/* ============================================================================
+   10. 10 SCRAMBLE MODES & CUSTOM ALG
+   ============================================================================ */
+function randMoves(n, faces = ['R','L','U','D','F','B']) {
+  const mods = ['', "'", '2'];
+  const out = [];
+  let prev = '';
+  for (let i = 0; i < n; i++) {
+    let f;
+    do { f = faces[Math.floor(Math.random() * faces.length)]; } while (f === prev);
+    prev = f;
+    out.push(f + mods[Math.floor(Math.random() * mods.length)]);
+  }
+  return out.join(' ');
+}
+
+function generateScramble() {
+  stopPlayback();
+  animQ = []; curAnim = null;
+  const m = document.getElementById('scrambleMode').value;
+  let scr = '', sol = [];
+
+  if (m === 'wca') { scr = randMoves(20); sol = tokenizeAlg(invertAlg(scr)); }
+  else if (m === 'cross') { scr = randMoves(7); sol = tokenizeAlg(invertAlg(scr)); }
+  else if (m === 'xcross') {
+    const c = CURRICULUM.find(x => x.id === 'cfop_xcross_1');
+    scr = invertAlg(c.alg); sol = tokenizeAlg(c.alg);
+  }
+  else if (m === 'f2l') { scr = randMoves(10, ['R','U','L','F']); sol = tokenizeAlg(invertAlg(scr)); }
+  else if (m === 'll') {
+    const olls = CURRICULUM.filter(x => x.stage === '2-Look OLL' || x.stage === 'Full OLL');
+    const plls = CURRICULUM.filter(x => x.stage === 'Full 21 PLL');
+    const o = olls[Math.floor(Math.random() * olls.length)];
+    const p = plls[Math.floor(Math.random() * plls.length)];
+    scr = invertAlg(o.alg + ' ' + p.alg);
+    sol = tokenizeAlg(o.alg + ' ' + p.alg);
+  }
+  else if (m === 'pll') {
+    const plls = CURRICULUM.filter(x => x.stage === 'Full 21 PLL');
+    const p = plls[Math.floor(Math.random() * plls.length)];
+    const auf = ['', 'U', "U'", 'U2'][Math.floor(Math.random() * 4)];
+    scr = (auf ? auf + ' ' : '') + invertAlg(p.alg);
+    sol = tokenizeAlg(p.alg);
+  }
+  else if (m === 'roux_fb') { scr = randMoves(9, ['R','L','U','F']); sol = tokenizeAlg(invertAlg(scr)); }
+  else if (m === 'roux_lse') { scr = randMoves(10, ['M','U']); sol = tokenizeAlg(invertAlg(scr)); }
+  else if (m === 'zbll') {
+    const pool = CURRICULUM.filter(x => x.stage === 'ZBLL' || x.stage === 'COLL');
+    const z = pool[Math.floor(Math.random() * pool.length)];
+    scr = invertAlg(z.alg); sol = tokenizeAlg(z.alg);
+  }
+  else if (m === 'zz') { scr = randMoves(18); sol = tokenizeAlg(invertAlg(scr)); }
+
+  cubeState = createSolvedState();
+  applyAlgToState(cubeState, scr);
+  undoStack = []; redoStack = []; expectedSol = sol; hintMove = null;
+  currentScramble = scr;
+  document.getElementById('scrambleText').textContent = scr;
+  updateHud();
+}
+
+function copyScramble() {
+  const ta = document.createElement('textarea');
+  ta.value = currentScramble || document.getElementById('scrambleText').textContent;
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('Scramble copied to clipboard'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function applyCustomAlg(asInverse) {
+  const raw = document.getElementById('customAlgInput').value.trim();
+  const toks = tokenizeAlg(raw);
+  if (toks.length === 0) return toast('Enter valid Singmaster notation');
+  stopPlayback();
+  if (asInverse) {
+    cubeState = createSolvedState();
+    applyAlgToState(cubeState, invertAlg(toks.join(' ')));
+    undoStack = []; expectedSol = toks.slice();
+    currentScramble = invertAlg(toks.join(' '));
+    document.getElementById('scrambleText').textContent = currentScramble;
+    updateHud();
+    toast('Inverse setup applied');
+  } else {
+    toks.forEach(t => queueMove(t, true));
+  }
+  closeModal('customAlgModal');
+}
+
+/* ============================================================================
+   11. CASE SELECTION & PLAYBACK TRANSPORT
+   ============================================================================ */
+function selectCase(id, jumpTrain = false) {
+  const c = CURRICULUM.find(x => x.id === id);
+  if (!c) return;
+  stopPlayback();
+  activeCase = c;
+  pbTokens = tokenizeAlg(c.alg);
+  pbIdx = 0;
+  cubeState = createSolvedState();
+  applyAlgToState(cubeState, invertAlg(c.alg));
+  undoStack = []; redoStack = [];
+  expectedSol = pbTokens.slice();
+  currentScramble = invertAlg(c.alg);
+  document.getElementById('scrambleText').textContent = currentScramble;
+  hintMove = pbTokens[0] || null;
+  if (c.mask) { mask = c.mask; document.getElementById('maskSelect').value = mask; }
+  if (jumpTrain) setMode('train');
+  else renderInspector();
+  renderStrip();
+  updateHud();
+}
+
+function stepTransport(dir) {
+  if (!activeCase || pbTokens.length === 0) return;
+  if (dir > 0 && pbIdx < pbTokens.length) {
+    const t = pbTokens[pbIdx++];
+    hintMove = pbTokens[pbIdx] || null;
+    queueMove(t, false);
+  } else if (dir < 0 && pbIdx > 0) {
+    pbIdx--;
+    hintMove = pbTokens[pbIdx];
+    queueMove(invertMove(pbTokens[pbIdx]), false);
+  }
+  renderStrip();
+  if (mode === 'train') renderInspector();
+}
+
+function togglePlayback() {
+  if (pbPlaying) return stopPlayback();
+  if (pbIdx >= pbTokens.length) selectCase(activeCase.id, false);
+  pbPlaying = true;
+  document.getElementById('btnPlayPause').textContent = 'Pause';
+  const spdMul = parseFloat(document.getElementById('playSpeed').value || '1');
+  pbTimer = setInterval(() => {
+    if (pbIdx >= pbTokens.length) { stopPlayback(); return; }
+    if (!curAnim && animQ.length === 0) stepTransport(1);
+  }, Math.round(520 / spdMul));
+}
+
+function stopPlayback() {
+  pbPlaying = false;
+  clearInterval(pbTimer); pbTimer = null;
+  const b = document.getElementById('btnPlayPause');
+  if (b) b.textContent = 'Play';
+}
+
+function renderStrip() {
+  if (!activeCase) return;
+  document.getElementById('stripTokens').innerHTML = pbTokens.map((t, i) =>
+    `<span class="alg-tok ${i < pbIdx ? 'done' : i === pbIdx ? 'cur' : ''}">${t}</span>`
+  ).join('');
+  document.getElementById('stripTriggers').innerHTML = (activeCase.triggers || []).map(tr =>
+    `<span class="tag accent">${tr.label}: ${tr.moves}</span>`
+  ).join('');
+  const curStep = (activeCase.steps && activeCase.steps[Math.min(activeCase.steps.length - 1, Math.floor((pbIdx / Math.max(1, pbTokens.length)) * activeCase.steps.length))]);
+  document.getElementById('stripExplain').innerHTML = curStep
+    ? `<strong>${curStep.m}:</strong> ${curStep.d}`
+    : `<strong>Recognition:</strong> ${activeCase.rec}`;
+}
+
+/* ============================================================================
+   12. RIGHT INSPECTOR PANELS (TRAIN / SKINS / TIMER / QUIZ / LIBRARY)
+   ============================================================================ */
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+  renderInspector();
+}
+
+function renderInspector() {
+  if (mode === 'train') renderTrain();
+  else if (mode === 'skins') renderSkins();
+  else if (mode === 'timer') renderTimer();
+  else if (mode === 'quiz') renderQuiz();
+  else if (mode === 'library') renderLibrary();
+}
+
+function toggleLearned(id) {
+  if (learned.has(id)) learned.delete(id); else learned.add(id);
+  saveLS();
+  renderInspector();
+}
+
+function renderTrain() {
+  document.getElementById('inspTitle').textContent = 'TRAIN / CURRICULUM';
+  document.getElementById('inspBadge').textContent = `${learned.size}/${CURRICULUM.length} DONE`;
+  const methods = ['CFOP', 'ROUX', 'ZB', 'ZZ', 'LBL'];
+  const mCases = CURRICULUM.filter(c => c.method === selectedMethod);
+  const stages = [...new Set(mCases.map(c => c.stage))];
+  const done = learned.has(activeCase.id);
+
+  const stageHtml = stages.map(st => {
+    const list = mCases.filter(c => c.stage === st);
+    return `<div class="stage-group">
+      <div class="stage-head"><span>${st}</span><span class="mono" style="color:var(--ink-3);font-size:10px;">${list.length}</span></div>
+      ${list.map(c => `
+        <button class="case-row ${c.id === activeCase.id ? 'active' : ''}" onclick="selectCase('${c.id}')">
+          <span style="display:flex;align-items:center;gap:6px;min-width:0;">
+            <span class="case-check ${learned.has(c.id) ? 'done' : ''}" onclick="event.stopPropagation();toggleLearned('${c.id}')">${learned.has(c.id) ? '✓' : ''}</span>
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</span>
+          </span>
+          <span class="mono" style="font-size:10px;color:var(--ink-3);">${tokenizeAlg(c.alg).length}</span>
+        </button>`).join('')}
+    </div>`;
+  }).join('');
+
+  document.getElementById('inspBody').innerHTML = `
+    <div class="sec">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+        <div>
+          <div style="font-size:14px;font-weight:700;">${activeCase.name}</div>
+          <div style="margin-top:3px;display:flex;gap:4px;"><span class="tag">${activeCase.method}</span><span class="tag accent">${activeCase.stage}</span></div>
+        </div>
+        <button class="btn btn-sm ${done ? 'btn-ok' : ''}" onclick="toggleLearned('${activeCase.id}')">${done ? '✓ Learned' : 'Mark Done'}</button>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="svg-box" style="width:92px;height:92px;min-width:92px;">${renderTopViewSVG(activeCase.alg, cfg.colors, 92)}</div>
+        <div style="font-size:11.5px;color:var(--ink-2);">${activeCase.rec}</div>
+      </div>
+      <div class="mono" style="margin-top:8px;padding:6px 8px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);font-size:11px;cursor:pointer;" onclick="copyText('${activeCase.alg.replace(/'/g, "\\'")}')" title="Click to copy">${activeCase.alg}</div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label"><span>STEP-BY-STEP BREAKDOWN</span></div>
+      ${(activeCase.steps || []).map(s => `<div class="step-card"><div class="mono" style="font-size:11px;font-weight:700;">${s.m}</div><div style="font-size:11.5px;color:var(--ink-2);margin-top:2px;">${s.d}</div></div>`).join('')}
+    </div>
+
+    <div class="sec" style="border-bottom:none;">
+      <div class="sec-label"><span>METHODS</span></div>
+      <div class="method-bar">${methods.map(m => `<button class="btn btn-sm ${selectedMethod === m ? 'btn-accent' : ''}" onclick="selectedMethod='${m}';renderTrain()">${m}</button>`).join('')}</div>
+      ${stageHtml}
+    </div>
+  `;
+}
+
+function renderSkins() {
+  document.getElementById('inspTitle').textContent = 'SKINS / HARDWARE';
+  document.getElementById('inspBadge').textContent = cfg.brand;
+
+  document.getElementById('inspBody').innerHTML = `
+    <div class="sec">
+      <div class="sec-label"><span>LIVE PHYSICS TUNING</span><span class="tag accent">${cfg.name}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:11px;">
+        <span>MagLev Repulsion Rings</span>
+        <button class="btn btn-sm ${cfg.maglev ? 'btn-on' : ''}" onclick="cfg.maglev=!cfg.maglev;renderSkins()">${cfg.maglev ? 'ON' : 'OFF'}</button>
+      </div>
+      <div class="slider-row"><span>Magnet Strength</span><input type="range" min="0" max="100" value="${cfg.magnetStrength}" oninput="cfg.magnetStrength=+this.value;this.nextElementSibling.textContent=this.value"><span class="mono">${cfg.magnetStrength}</span></div>
+      <div class="slider-row"><span>Elasticity</span><input type="range" min="0" max="100" value="${cfg.elasticity}" oninput="cfg.elasticity=+this.value;this.nextElementSibling.textContent=this.value"><span class="mono">${cfg.elasticity}</span></div>
+      <div class="slider-row"><span>Lube Viscosity</span><input type="range" min="0" max="100" value="${cfg.viscosity}" oninput="cfg.viscosity=+this.value;this.nextElementSibling.textContent=this.value"><span class="mono">${cfg.viscosity}</span></div>
+      <div class="slider-row"><span>Turn Speed</span><input type="range" min="20" max="100" value="${cfg.turnSpeed}" oninput="cfg.turnSpeed=+this.value;this.nextElementSibling.textContent=this.value"><span class="mono">${cfg.turnSpeed}</span></div>
+      <div class="slider-row"><span>UV Gloss</span><input type="range" min="0" max="100" value="${cfg.uvGloss}" oninput="cfg.uvGloss=+this.value;this.nextElementSibling.textContent=this.value"><span class="mono">${cfg.uvGloss}</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:11px;">
+        <span>Internal Plastic</span>
+        <select class="sel" style="height:24px;" onchange="cfg.internal=this.value">
+          <option value="#181a1e" ${cfg.internal==='#181a1e'?'selected':''}>Black</option>
+          <option value="#eae8e1" ${cfg.internal==='#eae8e1'?'selected':''}>Primary White</option>
+          <option value="#475569" ${cfg.internal==='#475569'?'selected':''}>Translucent</option>
+        </select>
+      </div>
+      <button class="btn btn-accent" style="width:100%;" onclick="testSexyMove()">Test Turn Sequence (Sexy Move)</button>
+    </div>
+    <div class="sec" style="border-bottom:none;">
+      <div class="sec-label"><span>10 HARDWARE PRESETS</span></div>
+      ${SKINS.map(s => `
+        <div class="skin-card ${s.id === skinId ? 'active' : ''}" onclick="selectSkin('${s.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12px;">${s.name}</strong>
+            <span class="tag">${s.badge}</span>
+          </div>
+          <div style="font-size:11px;color:var(--ink-2);margin-top:2px;">${s.desc}</div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+function selectSkin(id) {
+  const s = SKINS.find(x => x.id === id);
+  if (!s) return;
+  skinId = id; cfg = { ...s, colors: { ...s.colors } };
+  AudioEngine.playTurn(cfg, true);
+  renderSkins();
+  toast(`Loaded: ${s.name}`);
+}
+
+function testSexyMove() {
+  ["R","U","R'","U'"].forEach(t => queueMove(t, false));
+  toast(`Testing: ${cfg.name}`);
+}
+
+// ---- TIMER ----
+function fmtMs(ms) {
+  if (ms === null || ms === undefined || ms === Infinity) return '—';
+  const s = ms / 1000;
+  return s < 60 ? s.toFixed(3) : `${Math.floor(s/60)}:${(s%60).toFixed(2).padStart(5,'0')}`;
+}
+function calcAo(arr, n) {
+  if (arr.length < n) return null;
+  const v = arr.slice(0, n).map(x => x.pen === 'DNF' ? Infinity : x.ms + (x.pen === '+2' ? 2000 : 0)).sort((a,b) => a - b).slice(1, -1);
+  if (v.includes(Infinity)) return Infinity;
+  return v.reduce((a,b) => a + b, 0) / v.length;
+}
+function sparklineSVG(arr) {
+  const pts = arr.slice(0, 15).reverse().filter(x => x.pen !== 'DNF').map(x => x.ms + (x.pen === '+2' ? 2000 : 0));
+  if (pts.length < 2) return '';
+  const min = Math.min(...pts), max = Math.max(...pts), span = Math.max(100, max - min);
+  const w = 320, h = 42;
+  const d = pts.map((v, i) => `${((i/(pts.length-1))*w).toFixed(1)},${(h - 4 - ((v-min)/span)*(h-8)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" style="display:block;"><polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="${d}"/></svg>`;
+}
+
+function renderTimer() {
+  document.getElementById('inspTitle').textContent = 'TIMER / STACKMAT';
+  document.getElementById('inspBadge').textContent = `${solves.length} SOLVES`;
+  const valid = solves.filter(x => x.pen !== 'DNF').map(x => x.ms + (x.pen === '+2' ? 2000 : 0));
+  const best = valid.length ? Math.min(...valid) : null;
+  const mean = valid.length ? valid.reduce((a,b) => a + b, 0) / valid.length : null;
+  const ao5 = calcAo(solves, 5), ao12 = calcAo(solves, 12);
+  const last = solves[0];
+
+  document.getElementById('inspBody').innerHTML = `
+    <div class="timer-pad" id="timerPad" onpointerdown="timerPadDown()" onpointerup="timerPadUp()">
+      <div class="timer-val ${tState === 'hold' ? 'hold' : tState === 'ready' ? 'ready' : ''}" id="timerDisplay">${last ? fmtMs(last.ms + (last.pen === '+2' ? 2000 : 0)) : '0.000'}</div>
+      <div class="timer-sub">HOLD SPACEBAR OR PAD (0.3s) TO ARM</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-cell"><div class="stat-k">SOLVES</div><div class="stat-v">${solves.length}</div></div>
+      <div class="stat-cell"><div class="stat-k">BEST</div><div class="stat-v" style="color:var(--ok)">${fmtMs(best)}</div></div>
+      <div class="stat-cell"><div class="stat-k">MEAN</div><div class="stat-v">${fmtMs(mean)}</div></div>
+      <div class="stat-cell"><div class="stat-k">AO5</div><div class="stat-v">${fmtMs(ao5)}</div></div>
+      <div class="stat-cell"><div class="stat-k">AO12</div><div class="stat-v">${fmtMs(ao12)}</div></div>
+    </div>
+    ${solves.length >= 2 ? `<div class="sec" style="padding:8px 12px;">${sparklineSVG(solves)}</div>` : ''}
+    <div style="padding:6px 12px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;">
+      <button class="btn btn-sm" onclick="generateScramble()">New Scramble</button>
+      <button class="btn btn-sm" onclick="solves=[];saveLS();renderTimer()">Clear All</button>
+    </div>
+    <table class="solve-tbl">
+      <thead><tr><th>#</th><th>TIME</th><th>PEN</th><th></th></tr></thead>
+      <tbody>
+        ${solves.slice(0, 30).map((s, i) => `
+          <tr>
+            <td style="color:var(--ink-3)">${solves.length - i}</td>
+            <td style="font-weight:700">${s.pen === 'DNF' ? 'DNF' : fmtMs(s.ms + (s.pen === '+2' ? 2000 : 0))}</td>
+            <td>
+              <button class="btn btn-sm" style="height:19px;padding:0 4px;font-size:9px;" onclick="setPen(${i},'OK')">OK</button>
+              <button class="btn btn-sm" style="height:19px;padding:0 4px;font-size:9px;" onclick="setPen(${i},'+2')">+2</button>
+              <button class="btn btn-sm" style="height:19px;padding:0 4px;font-size:9px;" onclick="setPen(${i},'DNF')">DNF</button>
+            </td>
+            <td style="text-align:right;"><button class="btn btn-sm" style="height:19px;padding:0 5px;font-size:9px;" onclick="solves.splice(${i},1);saveLS();renderTimer()">×</button></td>
+          </tr>`).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--ink-3);padding:16px;">No solves recorded yet</td></tr>'}
+      </tbody>
+    </table>
+  `;
+}
+
+function setPen(i, pen) { solves[i].pen = pen; saveLS(); renderTimer(); }
+function timerPadDown() {
+  if (tState === 'running') { stopTimer(false); return; }
+  if (tState === 'idle') {
+    tState = 'hold';
+    const d = document.getElementById('timerDisplay'); if (d) d.className = 'timer-val hold';
+    tHold = setTimeout(() => {
+      if (tState === 'hold') { tState = 'ready'; const d2 = document.getElementById('timerDisplay'); if (d2) d2.className = 'timer-val ready'; }
+    }, 280);
+  }
+}
+function timerPadUp() {
+  clearTimeout(tHold);
+  if (tState === 'ready') startTimer();
+  else if (tState === 'hold') { tState = 'idle'; const d = document.getElementById('timerDisplay'); if (d) d.className = 'timer-val'; }
+}
+function startTimer() {
+  tState = 'running'; tStart = performance.now(); tMoves = 0;
+  const d = document.getElementById('timerDisplay'); if (d) d.className = 'timer-val';
+  clearInterval(tInt);
+  tInt = setInterval(() => { const el = document.getElementById('timerDisplay'); if (el) el.textContent = fmtMs(performance.now() - tStart); }, 25);
+}
+function stopTimer(auto) {
+  if (tState !== 'running') return;
+  clearInterval(tInt);
+  const ms = performance.now() - tStart;
+  tState = 'idle';
+  solves.unshift({ ms, pen: 'OK', moves: tMoves, scramble: currentScramble });
+  saveLS();
+  generateScramble();
+  renderTimer();
+  toast(auto ? `Solved! ${fmtMs(ms)}` : `Stopped: ${fmtMs(ms)}`);
+}
+
+// ---- QUIZ (2-SIDED RECOGNITION) ----
+function nextQuiz() {
+  const pool = CURRICULUM.filter(c => {
+    if (quizPool === 'pll') return c.stage === 'Full 21 PLL';
+    if (quizPool === 'oll') return c.stage === '2-Look OLL' || c.stage === 'Full OLL';
+    return c.stage === 'Full 21 PLL' || c.stage === '2-Look OLL';
+  });
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  const opts = [target];
+  while (opts.length < 4 && opts.length < pool.length) {
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    if (!opts.some(o => o.id === r.id)) opts.push(r);
+  }
+  opts.sort(() => Math.random() - 0.5);
+  quizCur = { target, opts };
+  quizAns = false;
+  quizStartTs = performance.now();
+  renderQuiz();
+}
+function answerQuiz(id) {
+  if (quizAns || !quizCur) return;
+  quizAns = true;
+  const dt = performance.now() - quizStartTs;
+  quizStats.total++;
+  quizStats.times.push(dt);
+  if (id === quizCur.target.id) { quizStats.correct++; quizStats.streak++; }
+  else quizStats.streak = 0;
+  renderQuiz(id);
+}
+function renderQuiz(pickedId = null) {
+  document.getElementById('inspTitle').textContent = 'QUIZ / 2-SIDED';
+  document.getElementById('inspBadge').textContent = `STREAK ${quizStats.streak}`;
+  if (!quizCur) { nextQuiz(); return; }
+  const acc = quizStats.total ? Math.round((quizStats.correct / quizStats.total) * 100) : 0;
+  const avgMs = quizStats.times.length ? Math.round(quizStats.times.reduce((a,b) => a+b, 0) / quizStats.times.length) : 0;
+
+  document.getElementById('inspBody').innerHTML = `
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+      <div class="stat-cell"><div class="stat-k">SCORE</div><div class="stat-v">${quizStats.correct}/${quizStats.total}</div></div>
+      <div class="stat-cell"><div class="stat-k">ACC</div><div class="stat-v" style="color:var(--ok)">${acc}%</div></div>
+      <div class="stat-cell"><div class="stat-k">STREAK</div><div class="stat-v">${quizStats.streak}</div></div>
+      <div class="stat-cell"><div class="stat-k">AVG MS</div><div class="stat-v">${avgMs}</div></div>
+    </div>
+    <div class="sec">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span class="sec-label" style="margin:0;">POOL</span>
+        <select class="sel" style="height:24px;" onchange="quizPool=this.value;nextQuiz()">
+          <option value="pll" ${quizPool==='pll'?'selected':''}>PLL (All 21)</option>
+          <option value="oll" ${quizPool==='oll'?'selected':''}>OLL (2-Look &amp; Core)</option>
+          <option value="mix" ${quizPool==='mix'?'selected':''}>Mixed</option>
+        </select>
+      </div>
+      <div class="svg-box" style="height:165px;margin-bottom:10px;">${renderTwoSidedSVG(quizCur.target.alg, cfg.colors, 150)}</div>
+      ${quizCur.opts.map((o, idx) => {
+        let cls = '';
+        if (quizAns) { if (o.id === quizCur.target.id) cls = 'correct'; else if (o.id === pickedId) cls = 'wrong'; }
+        return `<button class="quiz-opt ${cls}" ${quizAns ? 'disabled' : ''} onclick="answerQuiz('${o.id}')">
+          <span><span class="kbd" style="margin-right:6px;">${idx+1}</span>${o.name}</span><span class="tag">${o.stage}</span>
+        </button>`;
+      }).join('')}
+      ${quizAns ? `
+        <div class="step-card" style="margin-top:8px;">
+          <div style="font-size:11.5px;color:var(--ink-2);">${quizCur.target.rec}</div>
+          <div class="mono" style="font-size:11px;font-weight:700;margin-top:4px;">${quizCur.target.alg}</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+          <button class="btn" style="flex:1;" onclick="selectCase('${quizCur.target.id}', true)">View in 3D</button>
+          <button class="btn btn-accent" style="flex:1;" onclick="nextQuiz()">Next Case</button>
+        </div>` : ''}
+    </div>
+  `;
+}
+
+// ---- LIBRARY ----
+function renderLibrary() {
+  document.getElementById('inspTitle').textContent = 'ALGORITHM LIBRARY';
+  const filters = ['ALL', 'CFOP', 'ROUX', 'ZB', 'ZZ', 'LBL'];
+  const q = libQuery.toLowerCase();
+  const list = CURRICULUM.filter(c => {
+    if (libFilter !== 'ALL' && c.method !== libFilter) return false;
+    return !q || c.name.toLowerCase().includes(q) || c.alg.toLowerCase().includes(q) || c.stage.toLowerCase().includes(q) || c.rec.toLowerCase().includes(q);
+  });
+  document.getElementById('inspBadge').textContent = `${list.length} CASES`;
+
+  document.getElementById('inspBody').innerHTML = `
+    <div class="sec">
+      <input type="text" placeholder="Search case, trigger, notation..." value="${libQuery}" oninput="libQuery=this.value;renderLibrary()" style="width:100%;height:30px;padding:0 9px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);font-size:11.5px;margin-bottom:7px;">
+      <div class="method-bar" style="margin:0;">${filters.map(f => `<button class="btn btn-sm ${libFilter===f?'btn-accent':''}" onclick="libFilter='${f}';renderLibrary()">${f}</button>`).join('')}</div>
+    </div>
+    <div class="sec" style="border-bottom:none;">
+      ${list.map(c => `
+        <div class="lib-card">
+          <div style="display:flex;gap:9px;align-items:center;">
+            <div class="svg-box" style="width:58px;height:58px;min-width:58px;">${renderTopViewSVG(c.alg, cfg.colors, 58)}</div>
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:12px;font-weight:700;">${c.name}</div>
+              <div style="display:flex;gap:4px;margin-top:2px;"><span class="tag">${c.method}</span><span class="tag accent">${c.stage}</span><span class="tag">${tokenizeAlg(c.alg).length} HTM</span></div>
+            </div>
+          </div>
+          <div class="mono" style="margin-top:6px;padding:4px 6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:10.5px;cursor:pointer;" onclick="copyText('${c.alg.replace(/'/g, "\\'")}')">${c.alg}</div>
+          <div style="display:flex;gap:5px;margin-top:6px;">
+            <button class="btn btn-sm" style="flex:1;" onclick="selectCase('${c.id}', true)">Practice</button>
+            <button class="btn btn-sm btn-accent" style="flex:1;" onclick="selectCase('${c.id}', true);setTimeout(togglePlayback,120)">Demo</button>
+          </div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+function copyText(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('Copied to clipboard'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+/* ============================================================================
+   13. TOP BAR TOGGLES & GLOBAL KEYBOARD SHORTCUTS
+   ============================================================================ */
+function toggleXray() {
+  xray = !xray;
+  document.getElementById('btnXray').classList.toggle('btn-on', xray);
+  toast(xray ? 'X-Ray Magnetic Core: ON' : 'X-Ray Core: OFF');
+}
+function setMask(val) { mask = val; }
+function toggleKbdTurn() {
+  kbdTurn = !kbdTurn;
+  document.getElementById('btnKbdTurn').classList.toggle('btn-on', kbdTurn);
+  toast(kbdTurn ? 'Keyboard turning (R/U/F/L/D/B): ON' : 'Keyboard turning: OFF');
+}
+function toggleSound() {
+  AudioEngine.enabled = !AudioEngine.enabled;
+  document.getElementById('btnSound').style.opacity = AudioEngine.enabled ? '1' : '0.4';
+  toast(AudioEngine.enabled ? 'Mechanical audio: ON' : 'Mechanical audio: OFF');
+}
+function toggleTheme() {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  else document.documentElement.removeAttribute('data-theme');
+  saveLS();
+}
+
+window.addEventListener('keydown', e => {
+  if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (mode === 'timer') { if (!e.repeat) timerPadDown(); }
+    else if (mode === 'train') togglePlayback();
+    return;
+  }
+  if (mode === 'quiz' && ['1','2','3','4'].includes(e.key) && quizCur && !quizAns) {
+    const idx = parseInt(e.key, 10) - 1;
+    if (quizCur.opts[idx]) answerQuiz(quizCur.opts[idx].id);
+    return;
+  }
+  if (e.key === 'ArrowLeft') { stepTransport(-1); return; }
+  if (e.key === 'ArrowRight') { stepTransport(1); return; }
+  if (e.key.toLowerCase() === 'x' && !kbdTurn) { toggleXray(); return; }
+  if (e.key.toLowerCase() === 'h' && !kbdTurn) { showHint(); return; }
+  if (kbdTurn && ['r','u','f','l','d','b'].includes(e.key.toLowerCase())) {
+    const base = e.key.toUpperCase();
+    manualMove(e.shiftKey ? base + "'" : base);
+  }
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space' && mode === 'timer') timerPadUp();
+});
+
+/* ============================================================================
+   14. BOOTSTRAP
+   ============================================================================ */
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('load', () => {
+  loadLS();
+  resizeCanvas();
+  selectCase('f2l_i1', false);
+  setMode('train');
+  renderStrip();
+  updateHud();
+  loop();
+});
+</script>
+</body>
+</html>
