@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KUBIK.LAB — Xưởng Học Giải Rubik 3x3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ================= DESIGN SYSTEM: SWISS / DIETER RAMS STUDIO ================= */
+  :root {
+    --bg: #F0EEE9;
+    --bg-mat: #EAE7E0;
+    --mat-dot: #CFCCC2;
+    --surface: #FAF9F6;
+    --surface-2: #F3F1EC;
+    --surface-hover: #E8E5DD;
+    --ink: #161614;
+    --ink-2: #5C5A54;
+    --ink-3: #8E8B82;
+    --border: #D6D2C7;
+    --border-strong: #B8B3A5;
+    --accent: #D1381E;
+    --accent-soft: #FAEAE7;
+    --ok: #1B5E3C;
+    --ok-soft: #E6F2EC;
+    --info: #1D4ED8;
+    --info-soft: #E8EFFD;
+    --warn: #B45309;
+    --warn-soft: #FDF2E2;
+    --font-ui: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --radius: 3px;
+    --top-h: 52px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #141517;
+    --bg-mat: #101113;
+    --mat-dot: #26292E;
+    --surface: #1B1D20;
+    --surface-2: #22252A;
+    --surface-hover: #2A2E35;
+    --ink: #ECEAE4;
+    --ink-2: #A09D94;
+    --ink-3: #6D6B64;
+    --border: #2C2F34;
+    --border-strong: #3F434A;
+    --accent: #E24B30;
+    --accent-soft: #311B17;
+    --ok: #2D8A5A;
+    --ok-soft: #14281E;
+    --info: #4C7CF0;
+    --info-soft: #18233C;
+    --warn: #D97706;
+    --warn-soft: #2E2110;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font-ui);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  button, select, input, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+  /* ================= LAYOUT SHELL ================= */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  /* Top Bar */
+  .topbar {
+    height: var(--top-h);
+    min-height: var(--top-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 10px;
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    background: var(--ink);
+    color: var(--surface);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    padding: 2px;
+    border-radius: 2px;
+  }
+  .brand-mark span { background: var(--surface); opacity: 0.25; }
+  .brand-mark span.a { background: var(--accent); opacity: 1; }
+  .brand-mark span.b { background: var(--surface); opacity: 0.9; }
+
+  .brand-title {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    border-left: 1px solid var(--border);
+    padding-left: 8px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Mode tabs */
+  .mode-tabs {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 2px;
+    overflow-x: auto;
+  }
+  .mode-tab {
+    height: 100%;
+    border: none;
+    background: transparent;
+    padding: 0 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s;
+  }
+  .mode-tab:hover { color: var(--ink); }
+  .mode-tab.active { color: var(--ink); }
+  .mode-tab.active::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  .btn:active { transform: translateY(1px); }
+  .btn-icon { width: 30px; padding: 0; }
+  .btn-sm { height: 26px; padding: 0 8px; font-size: 11px; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #B82E17; border-color: #B82E17; }
+  .btn-ok {
+    background: var(--ok);
+    border-color: var(--ok);
+    color: #fff;
+  }
+  .btn-active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+  }
+  .btn-active:hover { background: var(--ink); opacity: 0.9; }
+  .btn-info-active {
+    background: var(--info-soft);
+    border-color: var(--info);
+    color: var(--info);
+  }
+
+  .cube-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cube-pill:hover { border-color: var(--accent); }
+  .cube-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Main 3-Column Workbench */
+  .workbench {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 260px 1fr 350px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-left {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-right {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .panel-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+    text-transform: uppercase;
+  }
+
+  .panel-scroll {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  /* ================= LEFT RAIL: METHOD ACCORDION ================= */
+  .method-group {
+    border-bottom: 1px solid var(--border);
+  }
+  .method-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .method-head:hover { background: var(--surface-hover); }
+  .method-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  .sub-branch-head {
+    padding: 6px 12px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .case-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    border: none;
+    border-top: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    font-size: 12px;
+    color: var(--ink);
+    transition: background 0.1s;
+  }
+  .case-item:hover { background: var(--surface-hover); }
+  .case-item.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+    border-left: 2px solid var(--accent);
+    padding-left: 10px;
+  }
+  .case-item-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .case-item-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    flex-shrink: 0;
+  }
+  .case-check {
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+  }
+  .case-check.done {
+    background: var(--ok);
+    border-color: var(--ok);
+  }
+
+  /* ================= CENTER ARENA: 3D CUBE ================= */
+  .arena {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--bg-mat);
+    background-image: radial-gradient(var(--mat-dot) 1px, transparent 1px);
+    background-size: 18px 18px;
+    position: relative;
+  }
+
+  /* Scramble Strip */
+  .scramble-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .scramble-select {
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    max-width: 190px;
+  }
+  .scramble-text {
+    flex: 1;
+    min-width: 160px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    padding: 4px 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .canvas-stage {
+    flex: 1;
+    position: relative;
+    min-height: 260px;
+    width: 100%;
+    overflow: hidden;
+    touch-action: none;
+  }
+  #cubeCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  #cubeCanvas:active { cursor: grabbing; }
+
+  /* Minimal corner HUDs */
+  .hud-tl {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    pointer-events: none;
+  }
+  .hud-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-2);
+    pointer-events: auto;
+  }
+  .hud-badge strong { color: var(--ink); }
+  .hud-badge.solved {
+    border-color: var(--ok);
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .hud-badge.snap {
+    border-color: var(--info);
+    background: var(--info-soft);
+    color: var(--info);
+    font-weight: 600;
+    transition: opacity 0.25s;
+  }
+
+  .hud-tr {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: flex-end;
+  }
+
+  .hud-bl {
+    position: absolute;
+    bottom: 10px;
+    left: 12px;
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    max-width: 70%;
+  }
+
+  .hud-br {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2px 6px;
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  /* Quick Move Bar below canvas */
+  .move-bar {
+    padding: 8px 10px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .move-row {
+    display: flex;
+    gap: 3px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .mv-btn {
+    min-width: 30px;
+    height: 26px;
+    padding: 0 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .mv-btn:hover { background: var(--surface-hover); border-color: var(--ink-3); }
+  .mv-btn:active { background: var(--ink); color: var(--surface); }
+  .mv-btn.prime { color: var(--ink-2); }
+  .mv-btn.rot { border-style: dashed; color: var(--info); }
+
+  /* ================= RIGHT PANEL ================= */
+  .section-box {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .case-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .case-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .tag.accent { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .tag.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .tag.info { background: var(--info-soft); border-color: var(--info); color: var(--info); }
+
+  .diagram-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .svg-frame {
+    width: 104px;
+    height: 104px;
+    min-width: 104px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+  .alg-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .alg-tok {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 5px;
+    border-radius: 2px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .alg-tok.done {
+    color: var(--ink-3);
+    background: transparent;
+    border-color: transparent;
+    text-decoration: line-through;
+  }
+  .alg-tok.cur {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .playback-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .chunk-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .chunk-item {
+    padding: 7px 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    border-left: 3px solid var(--border-strong);
+  }
+  .chunk-item.active {
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .chunk-moves {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .chunk-desc {
+    font-size: 11.5px;
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
+
+  /* ================= TIMER PANEL ================= */
+  .timer-display {
+    text-align: center;
+    padding: 18px 12px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+  }
+  .timer-digits {
+    font-family: var(--font-mono);
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--ink);
+    user-select: none;
+  }
+  .timer-digits.armed { color: var(--warn); }
+  .timer-digits.ready { color: var(--ok); }
+  .timer-digits.running { color: var(--ink); }
+  .timer-hint {
+    font-size: 11px;
+    color: var(--ink-3);
+    margin-top: 6px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-cell {
+    padding: 8px 6px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .stat-cell:last-child { border-right: none; }
+  .stat-k { font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); letter-spacing: 0.06em; }
+  .stat-v { font-family: var(--font-mono); font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+  .solve-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .solve-table th {
+    text-align: left;
+    padding: 6px 10px;
+    font-size: 9px;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    letter-spacing: 0.05em;
+  }
+  .solve-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .solve-table tr:hover td { background: var(--surface-hover); }
+
+  /* ================= QUIZ PANEL ================= */
+  .quiz-choice {
+    width: 100%;
+    padding: 10px 12px;
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .quiz-choice:hover:not(:disabled) { border-color: var(--ink); background: var(--surface-hover); }
+  .quiz-choice.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .quiz-choice.wrong { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  /* ================= LIBRARY OVERLAY ================= */
+  .full-overlay {
+    position: fixed;
+    inset: var(--top-h) 0 0 0;
+    background: var(--bg);
+    z-index: 25;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .full-overlay.open { display: flex; }
+  .lib-toolbar {
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .lib-grid {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 10px;
+    align-content: start;
+  }
+  .lib-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.12s;
+  }
+  .lib-card:hover { border-color: var(--accent); }
+  .lib-card-top {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* ================= HARDWARE DRAWER ================= */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.28);
+    z-index: 40;
+    display: none;
+  }
+  .drawer-backdrop.open { display: block; }
+  .drawer {
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: min(410px, 100vw);
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .drawer.open { transform: translateX(0); }
+  .skin-item {
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    cursor: pointer;
+    margin-bottom: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .skin-item:hover { border-color: var(--ink-3); }
+  .skin-item.active { border-color: var(--accent); background: var(--accent-soft); }
+  .spec-row {
+    display: grid;
+    grid-template-columns: 92px 1fr 28px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    margin-bottom: 5px;
+  }
+  .spec-bar {
+    height: 5px;
+    background: var(--border);
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .spec-fill {
+    height: 100%;
+    background: var(--ink);
+    transition: width 0.2s;
+  }
+  .spec-fill.accent { background: var(--accent); }
+  .spec-fill.info { background: var(--info); }
+
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+  }
+  .ctrl-row input[type="range"] {
+    width: 140px;
+    accent-color: var(--accent);
+  }
+  .ctrl-select {
+    height: 26px;
+    padding: 0 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-size: 11px;
+  }
+
+  /* Toast message box (no alert/confirm) */
+  .toast {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--surface);
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    font-weight: 500;
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Mobile Responsive */
+  @media (max-width: 1024px) {
+    html, body { overflow: auto; height: auto; }
+    .app-shell { height: auto; min-height: 100vh; overflow: visible; }
+    .workbench {
+      grid-template-columns: 1fr;
+      overflow: visible;
+    }
+    .canvas-stage { height: 370px; }
+    .panel-left { order: 3; max-height: 360px; border-right: none; border-top: 1px solid var(--border); }
+    .arena { order: 1; }
+    .panel-right { order: 2; border-left: none; border-top: 1px solid var(--border); }
+    .brand-sub { display: none; }
+  }
+  @media (max-width: 640px) {
+    .mode-tab { padding: 0 8px; font-size: 10px; }
+    .cube-pill span.name { display: none; }
+    .topbar { padding: 0 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- ================= TOP BAR ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span class="a"></span><span class="b"></span><span></span>
+        <span class="b"></span><span class="a"></span><span class="b"></span>
+        <span></span><span class="b"></span><span class="a"></span>
+      </div>
+      <div class="brand-title">KUBIK.LAB</div>
+      <div class="brand-sub">STUDIO 3x3</div>
+    </div>
+
+    <nav class="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-mode="learn" onclick="setMode('learn')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        HỌC &amp; LÝ THUYẾT
+      </button>
+      <button class="mode-tab" data-mode="timer" onclick="setMode('timer')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>
+        THỰC HÀNH
+      </button>
+      <button class="mode-tab" data-mode="quiz" onclick="setMode('quiz')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        NHẬN DIỆN
+      </button>
+      <button class="mode-tab" data-mode="library" onclick="setMode('library')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        THƯ VIỆN ALG
+      </button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="cube-pill" onclick="toggleDrawer(true)" title="Xưởng Rubik &amp; Nam châm">
+        <span class="cube-dot" id="pillDot"></span>
+        <span class="name" id="pillName">GAN 16 MagLev</span>
+      </button>
+      <button class="btn btn-icon" id="btnSound" onclick="toggleSound()" title="Bật/Tắt âm thanh cơ khí">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+      <button class="btn btn-icon" id="btnTheme" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN 3-COLUMN WORKBENCH ================= -->
+  <main class="workbench">
+    <!-- LEFT RAIL: CURRICULUM TREE -->
+    <aside class="panel-left">
+      <div class="panel-header">
+        <span class="panel-label">CHƯƠNG TRÌNH HỌC</span>
+        <span class="mono" style="font-size:10px;color:var(--ok);font-weight:700" id="totalProgress">0/0</span>
+      </div>
+      <div class="panel-scroll" id="methodTree"></div>
+    </aside>
+
+    <!-- CENTER ARENA: 3D CUBE -->
+    <section class="arena">
+      <!-- Scramble Strip -->
+      <div class="scramble-bar">
+        <select class="scramble-select" id="scrambleType" title="Kiểu Scramble">
+          <option value="wca">WCA Ngẫu nhiên (20 bước)</option>
+          <option value="cross_easy">Tập Cross (Dễ: 3–5)</option>
+          <option value="cross_std">Tập Cross (Chuẩn: 6–8)</option>
+          <option value="xcross">Sẵn sàng X-Cross</option>
+          <option value="f2l_all">Thực hành F2L (4 cặp)</option>
+          <option value="f2l_last">F2L Tự nghiệm (Cặp cuối)</option>
+          <option value="oll">Thực hành 2-Look / Full OLL</option>
+          <option value="pll">Thực hành 2-Look / Full PLL</option>
+          <option value="zb">Thực hành ZBLS / COLL / ZBLL</option>
+          <option value="roux">Thực hành Roux (CMLL &amp; LSE)</option>
+        </select>
+        <button class="btn btn-sm btn-primary" onclick="generateNewScramble()">Scramble</button>
+        <div class="scramble-text" id="scrambleDisplay">— Sẵn sàng —</div>
+        <button class="btn btn-sm" onclick="copyScramble()" title="Sao chép scramble">Chép</button>
+      </div>
+
+      <!-- Canvas Stage -->
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="cubeCanvas"></canvas>
+
+        <!-- HUD Top-Left -->
+        <div class="hud-tl">
+          <div class="hud-badge" id="statusBadge">
+            <span>TRẠNG THÁI:</span><strong id="statusText">ĐÃ GIẢI</strong>
+          </div>
+          <div class="hud-badge">
+            <span>BƯỚC:</span><strong id="moveCountHud">0</strong>
+            <span style="opacity:0.4">|</span>
+            <span>LỰC NAM CHÂM:</span><strong id="magHud">9/10</strong>
+          </div>
+          <div class="hud-badge snap" id="snapBadge" style="opacity:0;">SNAP • 0°</div>
+        </div>
+
+        <!-- HUD Top-Right Controls -->
+        <div class="hud-tr">
+          <button class="btn btn-sm" id="btnXray" onclick="toggleXray()">X-Ray Lõi</button>
+          <button class="btn btn-sm" id="btnMask" onclick="toggleMask()">Tô sáng trọng tâm</button>
+          <button class="btn btn-sm" onclick="applyMove('z2', true)" title="Lật Trắng lên trên / Vàng lên trên">Lật z2</button>
+          <button class="btn btn-sm" onclick="resetCamera()">Đặt lại góc</button>
+        </div>
+
+        <!-- HUD Bottom-Left Quick Actions -->
+        <div class="hud-bl">
+          <button class="btn btn-sm" onclick="giveHint()">Gợi ý (Hint)</button>
+          <button class="btn btn-sm" onclick="undoLastMove()">Hoàn tác</button>
+          <button class="btn btn-sm" onclick="resetCubeSolved()">Giải sẵn</button>
+          <button class="btn btn-sm" onclick="playSexyDemo()">Thử Sexy Move</button>
+        </div>
+
+        <!-- HUD Bottom-Right Tip -->
+        <div class="hud-br">Kéo mặt để xoay tầng • Kéo nền để xoay góc nhìn</div>
+      </div>
+
+      <!-- Quick Manual Move Bar -->
+      <div class="move-bar">
+        <div class="move-row">
+          <button class="mv-btn" onclick="userMove('U')">U</button>
+          <button class="mv-btn prime" onclick="userMove('U\'')">U'</button>
+          <button class="mv-btn" onclick="userMove('D')">D</button>
+          <button class="mv-btn prime" onclick="userMove('D\'')">D'</button>
+          <button class="mv-btn" onclick="userMove('R')">R</button>
+          <button class="mv-btn prime" onclick="userMove('R\'')">R'</button>
+          <button class="mv-btn" onclick="userMove('L')">L</button>
+          <button class="mv-btn prime" onclick="userMove('L\'')">L'</button>
+          <button class="mv-btn" onclick="userMove('F')">F</button>
+          <button class="mv-btn prime" onclick="userMove('F\'')">F'</button>
+          <button class="mv-btn" onclick="userMove('B')">B</button>
+          <button class="mv-btn prime" onclick="userMove('B\'')">B'</button>
+          <button class="mv-btn" onclick="userMove('M')">M</button>
+          <button class="mv-btn prime" onclick="userMove('M\'')">M'</button>
+          <button class="mv-btn" onclick="userMove('r')">r</button>
+          <button class="mv-btn prime" onclick="userMove('r\'')">r'</button>
+          <button class="mv-btn rot" onclick="userMove('y')">y</button>
+          <button class="mv-btn rot" onclick="userMove('y\'')">y'</button>
+          <button class="mv-btn rot" onclick="userMove('x')">x</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: CONTEXTUAL (LEARN / TIMER / QUIZ) -->
+    <aside class="panel-right">
+      <div class="panel-header">
+        <span class="panel-label" id="rightPanelLabel">CHI TIẾT BÀI HỌC</span>
+        <span class="tag" id="rightPanelTag">CFOP</span>
+      </div>
+      <div class="panel-scroll" id="rightPanelBody"></div>
+    </aside>
+  </main>
+</div>
+
+<!-- ================= LIBRARY FULL OVERLAY ================= -->
+<div class="full-overlay" id="libraryOverlay">
+  <div class="lib-toolbar">
+    <input type="text" id="libSearch" placeholder="Tìm theo tên thế, phương pháp, công thức..." style="flex:1;min-width:200px;height:30px;padding:0 10px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface-2);" oninput="renderLibrary()">
+    <select id="libFilter" class="ctrl-select" style="height:30px;" onchange="renderLibrary()">
+      <option value="all">Tất cả nhánh</option>
+      <option value="CFOP">CFOP (Cross/F2L/OLL/PLL)</option>
+      <option value="ROUX">ROUX (FB/SB/CMLL/LSE)</option>
+      <option value="ZB">ZB (ZBLS/WV/COLL/ZBLL)</option>
+      <option value="ZZ">ZZ &amp; Cơ bản (LBL)</option>
+    </select>
+    <button class="btn" onclick="toggleNotationModal()">Bảng ký hiệu (Notation)</button>
+    <button class="btn btn-primary" onclick="setMode('learn')">Đóng thư viện</button>
+  </div>
+  <div class="lib-grid" id="libGrid"></div>
+</div>
+
+<!-- ================= HARDWARE / SKINS DRAWER ================= -->
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+<div class="drawer" id="hardwareDrawer">
+  <div class="panel-header">
+    <span class="panel-label">XƯỞNG RUBIK &amp; NAM CHÂM</span>
+    <button class="btn btn-sm" onclick="toggleDrawer(false)">Đóng</button>
+  </div>
+  <div class="panel-scroll" style="padding:12px;">
+    <div id="skinStatsBox" style="padding:10px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;"></div>
+
+    <div style="font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink-2);margin-bottom:6px;letter-spacing:0.06em;">TINH CHỈNH CẢM GIÁC (LIVE)</div>
+    <div style="padding:10px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;">
+      <div class="ctrl-row">
+        <span>Lực nam châm: <strong class="mono" id="valMag">9</strong>/10</span>
+        <input type="range" id="slMag" min="0" max="10" step="0.5" oninput="updateCustomTuning()">
+      </div>
+      <div class="ctrl-row">
+        <span>Tốc độ / Độ lỏng: <strong class="mono" id="valSpd">9</strong>/10</span>
+        <input type="range" id="slSpd" min="1" max="10" step="1" oninput="updateCustomTuning()">
+      </div>
+      <div class="ctrl-row">
+        <span>Hệ đàn hồi</span>
+        <select id="selCore" class="ctrl-select" onchange="updateCustomTuning()">
+          <option value="spring">Lò xo (Spring)</option>
+          <option value="maglev">MagLev Đẩy từ</option>
+          <option value="ballcore">Ball-Core MAX</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <span>Bề mặt (Finish)</span>
+        <select id="selFinish" class="ctrl-select" onchange="updateCustomTuning()">
+          <option value="uv">UV Bóng (Coated)</option>
+          <option value="matte">Nhám (Frosted)</option>
+          <option value="stickered">Sticker Cổ điển</option>
+          <option value="carbon">Sợi Carbon</option>
+        </select>
+      </div>
+      <div class="ctrl-row">
+        <span>Bảng màu</span>
+        <select id="selPalette" class="ctrl-select" onchange="updateCustomTuning()">
+          <option value="standard">Tiêu chuẩn sáng</option>
+          <option value="moyu">MoYu Rực rỡ</option>
+          <option value="gan">GAN Mát dịu</option>
+          <option value="pastel">Pastel Hiện đại</option>
+          <option value="vintage">Vintage 1980s</option>
+        </select>
+      </div>
+      <div class="ctrl-row" style="margin-bottom:0;">
+        <span>X-Ray Lõi Nam Châm</span>
+        <button class="btn btn-sm" id="btnXrayDrawer" onclick="toggleXray()">Tắt</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;margin-bottom:14px;" onclick="playSexyDemo()">Thử cảm giác (Sexy Move: R U R' U')</button>
+
+    <div style="font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink-2);margin-bottom:6px;letter-spacing:0.06em;">10 MẪU RUBIK &amp; SKIN</div>
+    <div id="skinList"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================================
+   1. AUDIO SYNTHESIZER (Web Audio API procedural mechanical cube sound)
+   ============================================================================ */
+const Sound = {
+  ctx: null,
+  enabled: true,
+  ensure() {
+    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  },
+  playTurn(profile, isSnap = false) {
+    if (!this.enabled) return;
+    try {
+      this.ensure();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+
+      const tone = profile.sound || 'crisp';
+      let f0 = 320, f1 = 110, dur = 0.045, vol = 0.14, q = 2.0, type = 'triangle';
+      if (tone === 'airy') { f0 = 520; f1 = 190; dur = 0.036; vol = 0.11; type = 'triangle'; }
+      else if (tone === 'thock') { f0 = 210; f1 = 75; dur = 0.055; vol = 0.16; type = 'sine'; }
+      else if (tone === 'snappy') { f0 = 400; f1 = 140; dur = 0.04; vol = 0.13; type = 'triangle'; }
+      else if (tone === 'clack') { f0 = 270; f1 = 90; dur = 0.065; vol = 0.17; type = 'square'; q = 0.9; }
+
+      if (isSnap) { f0 *= 1.35; dur *= 0.7; vol *= 0.75; }
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, f1), now + dur);
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(f0 * 1.4, now);
+      filter.Q.setValueAtTime(q, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    } catch (e) {}
+  }
+};
+
+/* ============================================================================
+   2. COLOR PALETTES & 10 AUTHENTIC HARDWARE PROFILES
+   ============================================================================ */
+const PALETTES = {
+  standard: { U: '#F6D32D', D: '#FFFFFF', F: '#1B9E4B', B: '#1A5FB4', R: '#D92B2B', L: '#F26B1D', core: '#1D1D1B' },
+  moyu:     { U: '#FFE033', D: '#FCFCFC', F: '#16A853', B: '#005CE6', R: '#E01B24', L: '#FF6A00', core: '#1E1A24' },
+  gan:      { U: '#FFF24D', D: '#FFFFFF', F: '#26B864', B: '#1E64F0', R: '#E63232', L: '#FF7A26', core: '#171C24' },
+  pastel:   { U: '#F7E16B', D: '#F7F6F2', F: '#4BB87E', B: '#4C82D8', R: '#E05A5A', L: '#F29559', core: '#242426' },
+  vintage:  { U: '#E5BE3B', D: '#EFEBE0', F: '#177542', B: '#18448C', R: '#B82323', L: '#CC5818', core: '#121212' }
+};
+
+const SKINS = [
+  {
+    id: 'gan16', name: 'GAN 16 MagLev MAX', tag: 'UV COATED',
+    desc: 'Bảng màu GAN mát sáng, lõi MagLev kép màu ngọc bích, nam châm cực sắc và siêu nhẹ.',
+    palette: 'gan', finish: 'uv', coreType: 'maglev', coreColor: '#22D3EE',
+    magnet: 9, speed: 10, stability: 9, control: 8.5, sound: 'airy', snapDeg: 22
+  },
+  {
+    id: 'gan356m', name: 'GAN 356 M Classic', tag: 'STICKERED',
+    desc: 'Thân nhựa đen cổ điển dán sticker sắc nét, nam châm tầm trung cân bằng dễ làm quen.',
+    palette: 'gan', finish: 'stickered', coreType: 'spring', coreColor: '#94A3B8',
+    magnet: 6, speed: 8, stability: 8, control: 9, sound: 'crisp', snapDeg: 14
+  },
+  {
+    id: 'wrm11', name: 'MoYu WeiLong WRM V11', tag: 'BALL-CORE UV',
+    desc: 'Lõi cầu Ball-Core tím đặc trưng trong X-Ray, lực hút tuyến tính tự căn chỉnh 24° cực mạnh.',
+    palette: 'moyu', finish: 'uv', coreType: 'ballcore', coreColor: '#A855F7',
+    magnet: 10, speed: 10, stability: 9.5, control: 8, sound: 'crisp', snapDeg: 24
+  },
+  {
+    id: 'rs3mv5', name: 'MoYu RS3M V5', tag: 'BALL-CORE UV',
+    desc: 'Cảm giác flagship dễ tiếp cận, nhựa bóng rực rỡ, lõi cầu xanh trong suốt, bật tiếng rõ.',
+    palette: 'moyu', finish: 'uv', coreType: 'ballcore', coreColor: '#3B82F6',
+    magnet: 7, speed: 8.5, stability: 8, control: 8.5, sound: 'snappy', snapDeg: 17
+  },
+  {
+    id: 'tv4p', name: 'Tornado V4 Pioneer', tag: 'UV REPULSION',
+    desc: 'Bảng màu mềm dịu hiện đại, lõi đẩy từ trắng bạc, xoay êm như bơ và âm trầm ấm.',
+    palette: 'pastel', finish: 'uv', coreType: 'maglev', coreColor: '#E2E8F0',
+    magnet: 8, speed: 9.5, stability: 9, control: 9, sound: 'thock', snapDeg: 19
+  },
+  {
+    id: 'tv4f', name: 'Tornado V4 Flagship', tag: 'FROSTED MATTE',
+    desc: 'Bề mặt nhám mờ chống lóa, lò xo đàn hồi truyền thống êm ái, rất dễ kiểm soát nhịp.',
+    palette: 'pastel', finish: 'matte', coreType: 'spring', coreColor: '#CBD5E1',
+    magnet: 7, speed: 8, stability: 8.5, control: 9.5, sound: 'thock', snapDeg: 15
+  },
+  {
+    id: 'swift355', name: 'Swift Block 355S', tag: 'HEAVY MATTE',
+    desc: 'Nhựa nhám dày đầm tay, nam châm nảy rõ từng khấc, tốc độ vừa phải để tập kỹ thuật chuẩn.',
+    palette: 'standard', finish: 'matte', coreType: 'spring', coreColor: '#64748B',
+    magnet: 8.5, speed: 7, stability: 9, control: 9.5, sound: 'thock', snapDeg: 18
+  },
+  {
+    id: 'guhong', name: 'DaYan GuHong Pro+ M', tag: 'MAGLEV FEATHER',
+    desc: 'Siêu nhẹ lướt êm, lực hút nam châm dịu nhẹ phù hợp quay M-slice phương pháp Roux.',
+    palette: 'pastel', finish: 'matte', coreType: 'maglev', coreColor: '#38BDF8',
+    magnet: 6, speed: 9, stability: 8, control: 9, sound: 'airy', snapDeg: 14
+  },
+  {
+    id: 'classic80', name: 'Classic 1980s', tag: 'NO MAGNETS',
+    desc: 'KHÔNG nam châm, lò xo cứng, hơi rít và có độ trễ dội lại — để thấy rõ khác biệt với MagLev.',
+    palette: 'vintage', finish: 'stickered', coreType: 'spring', coreColor: '#52525B',
+    magnet: 0, speed: 3.5, stability: 4, control: 5, sound: 'clack', snapDeg: 0
+  },
+  {
+    id: 'carbon', name: 'Carbon Fiber Stealth', tag: 'STEALTH WEAVE',
+    desc: 'Họa tiết sợi carbon tối màu viền chỉ sắc nét, kết hợp cảm giác Ball-Core MagLev mượt.',
+    palette: 'moyu', finish: 'carbon', coreType: 'ballcore', coreColor: '#F43F5E',
+    magnet: 8.5, speed: 9, stability: 9, control: 8.5, sound: 'snappy', snapDeg: 20
+  }
+];
+
+/* ============================================================================
+   3. EXACT 3D CUBE STATE MODEL & MOVE ALGEBRA
+   Orientation: U(+y)=Yellow, D(-y)=White, F(+z)=Green, B(-z)=Blue, R(+x)=Red, L(-x)=Orange
+   Face key order: 0:+x(R), 1:-x(L), 2:+y(U), 3:-y(D), 4:+z(F), 5:-z(B)
+   ============================================================================ */
+function createSolvedState() {
+  const cubies = [];
+  for (let x = -1; x <= 1; x++) {
+    for (let y = -1; y <= 1; y++) {
+      for (let z = -1; z <= 1; z++) {
+        if (x === 0 && y === 0 && z === 0) continue;
+        cubies.push({
+          x, y, z,
+          hx: x, hy: y, hz: z,
+          // colors in world direction: +x,-x,+y,-y,+z,-z
+          c: [
+            x === 1 ? 'R' : null,
+            x === -1 ? 'L' : null,
+            y === 1 ? 'U' : null,
+            y === -1 ? 'D' : null,
+            z === 1 ? 'F' : null,
+            z === -1 ? 'B' : null
+          ]
+        });
+      }
+    }
+  }
+  return cubies;
+}
+
+function cloneState(st) {
+  return st.map(p => ({ x: p.x, y: p.y, z: p.z, hx: p.hx, hy: p.hy, hz: p.hz, c: p.c.slice() }));
+}
+
+// Move definitions: axis (0=x,1=y,2=z), filter(p), dir (+1 or -1 for +90deg right-hand rule around axis)
+// Clockwise looking from outside:
+// R(+x): -90deg around +x => dir = -1
+// L(-x): +90deg around +x => dir = +1
+// U(+y): -90deg around +y => dir = -1
+// D(-y): +90deg around +y => dir = +1
+// F(+z): -90deg around +z => dir = -1
+// B(-z): +90deg around +z => dir = +1
+const MOVE_DEFS = {
+  R: { axis: 0, dir: -1, match: p => p.x === 1 },
+  L: { axis: 0, dir: 1,  match: p => p.x === -1 },
+  U: { axis: 1, dir: -1, match: p => p.y === 1 },
+  D: { axis: 1, dir: 1,  match: p => p.y === -1 },
+  F: { axis: 2, dir: -1, match: p => p.z === 1 },
+  B: { axis: 2, dir: 1,  match: p => p.z === -1 },
+  M: { axis: 0, dir: 1,  match: p => p.x === 0 },
+  E: { axis: 1, dir: 1,  match: p => p.y === 0 },
+  S: { axis: 2, dir: -1, match: p => p.z === 0 },
+  r: { axis: 0, dir: -1, match: p => p.x >= 0 },
+  l: { axis: 0, dir: 1,  match: p => p.x <= 0 },
+  u: { axis: 1, dir: -1, match: p => p.y >= 0 },
+  d: { axis: 1, dir: 1,  match: p => p.y <= 0 },
+  f: { axis: 2, dir: -1, match: p => p.z >= 0 },
+  b: { axis: 2, dir: 1,  match: p => p.z <= 0 },
+  x: { axis: 0, dir: -1, match: () => true },
+  y: { axis: 1, dir: -1, match: () => true },
+  z: { axis: 2, dir: -1, match: () => true }
+};
+
+function parseMove(tok) {
+  const m = /^([RLUDFBMSrRlLuUdDfFbxyz])(['2]?)$/.exec(tok.trim());
+  if (!m) return null;
+  let base = m[1];
+  const mod = m[2];
+  // Normalize uppercase wide if any accidentally passed
+  const def = MOVE_DEFS[base];
+  if (!def) return null;
+  let turns = 1;
+  let sign = 1;
+  if (mod === "'") sign = -1;
+  else if (mod === '2') turns = 2;
+  return { token: tok.trim(), base, mod, axis: def.axis, angleSign: def.dir * sign, turns, match: def.match };
+}
+
+function tokenizeAlg(str) {
+  if (!str) return [];
+  return str.replace(/[()]/g, ' ').trim().split(/\s+/).filter(Boolean);
+}
+
+function invertMove(tok) {
+  if (!tok) return tok;
+  const base = tok[0];
+  const mod = tok.slice(1);
+  if (mod === '2') return base + '2';
+  if (mod === "'") return base;
+  return base + "'";
+}
+
+function invertAlg(str) {
+  return tokenizeAlg(str).reverse().map(invertMove).join(' ');
+}
+
+function rotateVec90(x, y, z, axis, dir) {
+  // Right-hand rule:
+  // axis 0 (x), dir +1: (x, y, z) -> (x, -z, y)
+  // axis 1 (y), dir +1: (x, y, z) -> (z, y, -x)
+  // axis 2 (z), dir +1: (x, y, z) -> (-y, x, z)
+  if (axis === 0) return dir > 0 ? [x, -z, y] : [x, z, -y];
+  if (axis === 1) return dir > 0 ? [z, y, -x] : [-z, y, x];
+  return dir > 0 ? [-y, x, z] : [y, -x, z];
+}
+
+function rotateColors90(c, axis, dir) {
+  // 0:+x, 1:-x, 2:+y, 3:-y, 4:+z, 5:-z
+  const n = new Array(6);
+  const dirs = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  for (let i = 0; i < 6; i++) {
+    const [dx, dy, dz] = dirs[i];
+    const [rx, ry, rz] = rotateVec90(dx, dy, dz, axis, dir);
+    let idx = 0;
+    if (rx === 1) idx = 0;
+    else if (rx === -1) idx = 1;
+    else if (ry === 1) idx = 2;
+    else if (ry === -1) idx = 3;
+    else if (rz === 1) idx = 4;
+    else idx = 5;
+    n[idx] = c[i];
+  }
+  return n;
+}
+
+function applyMoveToState(st, tok) {
+  const pm = parseMove(tok);
+  if (!pm) return st;
+  const dir = pm.angleSign;
+  for (let t = 0; t < pm.turns; t++) {
+    for (const p of st) {
+      if (!pm.match(p)) continue;
+      const [nx, ny, nz] = rotateVec90(p.x, p.y, p.z, pm.axis, dir);
+      p.x = nx; p.y = ny; p.z = nz;
+      p.c = rotateColors90(p.c, pm.axis, dir);
+    }
+  }
+  return st;
+}
+
+function applyAlgToState(st, str) {
+  for (const tok of tokenizeAlg(str)) applyMoveToState(st, tok);
+  return st;
+}
+
+function isStateSolved(st) {
+  // Each of 6 outer faces must have uniform color
+  const faceColor = [null, null, null, null, null, null];
+  for (const p of st) {
+    if (p.x === 1)  { if (!faceColor[0]) faceColor[0] = p.c[0]; else if (p.c[0] !== faceColor[0]) return false; }
+    if (p.x === -1) { if (!faceColor[1]) faceColor[1] = p.c[1]; else if (p.c[1] !== faceColor[1]) return false; }
+    if (p.y === 1)  { if (!faceColor[2]) faceColor[2] = p.c[2]; else if (p.c[2] !== faceColor[2]) return false; }
+    if (p.y === -1) { if (!faceColor[3]) faceColor[3] = p.c[3]; else if (p.c[3] !== faceColor[3]) return false; }
+    if (p.z === 1)  { if (!faceColor[4]) faceColor[4] = p.c[4]; else if (p.c[4] !== faceColor[4]) return false; }
+    if (p.z === -1) { if (!faceColor[5]) faceColor[5] = p.c[5]; else if (p.c[5] !== faceColor[5]) return false; }
+  }
+  return true;
+}
+
+// Helper to get sticker color at world coord & face index
+function getSticker(st, x, y, z, faceIdx) {
+  const p = st.find(q => q.x === x && q.y === y && q.z === z);
+  return p ? p.c[faceIdx] : null;
+}
+
+/* ============================================================================
+   4. CURRICULUM DATABASE (CFOP, ROUX, ZB, ZZ, LBL) — Vietnamese Explanations
+   ============================================================================ */
+const CURRICULUM = [
+  {
+    method: 'CFOP',
+    title: 'CFOP (Fridrich)',
+    branches: [
+      {
+        name: 'Cross & Nâng cao',
+        cases: [
+          {
+            id: 'cross_std', name: 'Cross chuẩn (≤ 8 bước)', tag: 'CROSS', mask: 'cross',
+            alg: "F' D' R F' D2",
+            rec: 'Không cần ghép từng cạnh về tâm ngay lập tức. Hãy giải theo thứ tự màu tương đối: Xanh lá đối diện Xanh dương, Đỏ nằm bên phải Xanh lá.',
+            chunks: [
+              { m: "F' D'", d: 'Đưa cạnh Trắng-Xanh lá xuống đáy và xoay tầng D chuẩn bị.' },
+              { m: "R F'", d: 'Chèn cạnh kế tiếp khớp vị trí tương đối với cạnh trước.' },
+              { m: 'D2', d: 'Chỉnh toàn bộ dấu cộng Trắng trùng khít với 4 tâm bên.' }
+            ]
+          },
+          {
+            id: 'xcross_1', name: 'X-Cross (Cross + 1 cặp F2L)', tag: 'X-CROSS', mask: 'f2l',
+            alg: "R' D' F R' U R D",
+            rec: 'Quan sát 1 cặp góc-cạnh F2L dễ ghép ngay trong lúc 15s inspect để tiết kiệm cả 1 lượt chuyển giai đoạn.',
+            chunks: [
+              { m: "R' D' F", d: 'Đặt sẵn cạnh Cross cùng góc tầng 1 vào vị trí.' },
+              { m: "R' U R", d: 'Ghép cặp F2L đầu tiên và chèn xuống khe.' },
+              { m: 'D', d: 'Hoàn tất căn chỉnh dấu cộng trắng đáy.' }
+            ]
+          },
+          {
+            id: 'xxcross_1', name: 'XX-Cross (Cross + 2 cặp)', tag: 'XX-CROSS', mask: 'f2l',
+            alg: "U R U' R' y' R' U R",
+            rec: 'Khi cặp F2L đầu tiên đã xong, tận dụng khe trống đối diện để tạo thêm 1 cặp nữa trước khi hoàn thiện Cross.',
+            chunks: [
+              { m: "U R U' R'", d: 'Đưa cặp góc-cạnh thứ nhất vào khe phải.' },
+              { m: "y' R' U R", d: 'Xoay góc nhìn nhẹ để ghép liền cặp thứ hai.' }
+            ]
+          },
+          {
+            id: 'cross_cn', name: 'Color Neutrality & Pseudo', tag: 'MẸO', mask: 'cross',
+            alg: "D R' F R D'",
+            rec: 'Thay vì cố định đáy Trắng, hãy thử chọn màu nào có ít nhất 2 cạnh gần sẵn sàng nhất trong 15 giây inspect.',
+            chunks: [
+              { m: "D R' F", d: 'Giải lệch tâm tạm thời để tối ưu số bước.' },
+              { m: "R D'", d: 'Trả tâm về đúng vị trí chỉ bằng 1 bước D.' }
+            ]
+          }
+        ]
+      },
+      {
+        name: 'F2L Tự nghiệm (Intuitive)',
+        cases: [
+          {
+            id: 'f2l_i1', name: 'F2L 1: Khác màu trên (3 bước)', tag: 'F2L', mask: 'f2l',
+            alg: "R U R'",
+            rec: 'Mặt trắng hướng ra ngoài, màu trên của góc và cạnh KHÁC nhau -> Chèn trực tiếp chỉ 3 bước!',
+            chunks: [{ m: "R U R'", d: 'Ghép và chèn thẳng cặp vào khe trước-phải.' }]
+          },
+          {
+            id: 'f2l_i2', name: 'F2L 2: Khác màu trên (4 bước)', tag: 'F2L', mask: 'f2l',
+            alg: "U R U' R'",
+            rec: 'Góc và cạnh khác màu trên nhưng đang đứng sát nhau -> Tách nhẹ bằng U rồi chèn.',
+            chunks: [
+              { m: 'U', d: 'Đưa góc sang vị trí sẵn sàng.' },
+              { m: "R U' R'", d: 'Hạ khe xuống để bắt cặp và đóng lại.' }
+            ]
+          },
+          {
+            id: 'f2l_i3', name: 'F2L 3: Cùng màu trên', tag: 'F2L', mask: 'f2l',
+            alg: "U' R U2 R' U2 R U' R'",
+            rec: 'Hai mặt trên CÙNG màu -> Ẩn góc xuống dưới, đưa cạnh ra xa để tách ngược rồi mới ghép.',
+            chunks: [
+              { m: "U' R U2 R'", d: 'Ẩn góc tạm thời để đưa cạnh ra vị trí ngược màu.' },
+              { m: "U2 R U' R'", d: 'Ghép cặp hoàn chỉnh rồi chèn vào khe.' }
+            ]
+          },
+          {
+            id: 'f2l_i4', name: 'F2L 4: Trắng hướng lên trên', tag: 'F2L', mask: 'f2l',
+            alg: "R U2 R' U' R U R'",
+            rec: 'Mặt trắng nằm trên U -> Đưa cạnh về đúng tâm màu bên cạnh, hạ góc đè lên rồi bật ra thành cặp.',
+            chunks: [
+              { m: "R U2 R'", d: 'Đè góc lên cạnh để ghép thành cặp song song.' },
+              { m: "U' R U R'", d: 'Đưa cặp về trước và chèn thẳng.' }
+            ]
+          },
+          {
+            id: 'f2l_i5', name: 'F2L 5: Góc kẹt dưới đáy', tag: 'F2L', mask: 'f2l',
+            alg: "R U' R' U R U' R'",
+            rec: 'Góc nằm sẵn ở khe dưới nhưng chưa có cạnh -> Đẩy góc lên tầng U kèm hướng quay thuận lợi.',
+            chunks: [
+              { m: "R U' R'", d: 'Mở khe đẩy góc lên tầng U.' },
+              { m: "U R U' R'", d: 'Chèn lại khi đã bắt đúng cạnh.' }
+            ]
+          }
+        ]
+      },
+      {
+        name: 'F2L Nâng cao (Slot / Keyhole)',
+        cases: [
+          {
+            id: 'f2l_adv1', name: 'Chèn khe sau (Back-slot)', tag: 'ADV', mask: 'f2l',
+            alg: "R' U' R",
+            rec: 'Hạn chế xoay khối y! Dùng trực tiếp R\' U\' R để chèn cặp vào khe sau-phải.',
+            chunks: [{ m: "R' U' R", d: 'Chèn trực tiếp khe sau không cần xoay khối.' }]
+          },
+          {
+            id: 'f2l_adv2', name: 'Cạnh kẹt ngược chiều', tag: 'ADV', mask: 'f2l',
+            alg: "R U' R' U' R U R' U' R U R'",
+            rec: 'Cạnh bị lật ngược trong khe -> Đẩy ra đồng thời chuẩn bị góc trên tầng U để tiết kiệm bước.',
+            chunks: [
+              { m: "R U' R'", d: 'Tách cạnh ngược khỏi khe.' },
+              { m: "U' R U R' U' R U R'", d: 'Đảo hướng và chèn lại gọn gàng.' }
+            ]
+          },
+          {
+            id: 'f2l_keyhole', name: 'Kỹ thuật Keyhole (Lỗ khóa)', tag: 'KEYHOLE', mask: 'f2l',
+            alg: "D' R U' R' D",
+            rec: 'Dùng một khe góc còn trống làm lỗ khóa để chèn nhanh cạnh tầng 2 mà không phá cặp khác.',
+            chunks: [
+              { m: "D'", d: 'Mở lỗ khóa bằng cách xoay tầng D.' },
+              { m: "R U' R'", d: 'Đưa cạnh tầng 2 xuống khe.' },
+              { m: 'D', d: 'Trả tầng D về vị trí ban đầu.' }
+            ]
+          }
+        ]
+      },
+      {
+        name: '2-Look OLL (10 bước)',
+        cases: [
+          {
+            id: 'oll_line', name: 'Cross Vàng: Thanh ngang (I)', tag: '2L-OLL', mask: 'oll',
+            alg: "F R U R' U' F'",
+            rec: 'Có 1 thanh ngang 3 viên vàng -> Cầm ngang rồi làm F + Sexy Move + F\'.',
+            chunks: [
+              { m: 'F', d: 'Mở mặt trước.' },
+              { m: "R U R' U'", d: 'Sexy Move: xoay cạnh vàng lên trên.' },
+              { m: "F'", d: 'Đóng mặt trước.' }
+            ]
+          },
+          {
+            id: 'oll_l', name: 'Cross Vàng: Chữ L', tag: '2L-OLL', mask: 'oll',
+            alg: "f R U R' U' f'",
+            rec: 'Có góc chữ L vàng ở góc trên-trái -> Dùng xoay rộng f + Sexy Move + f\'.',
+            chunks: [{ m: "f R U R' U' f'", d: 'Xoay rộng 2 lớp tạo dấu cộng vàng 1 nhịp.' }]
+          },
+          {
+            id: 'oll_dot', name: 'Cross Vàng: Chấm đơn (Dot)', tag: '2L-OLL', mask: 'oll',
+            alg: "F R U R' U' F' f R U R' U' f'",
+            rec: 'Chỉ có tâm vàng -> Kết hợp thế Thanh ngang rồi nối tiếp thế Chữ L.',
+            chunks: [
+              { m: "F R U R' U' F'", d: 'Chuyển từ Chấm thành Chữ L.' },
+              { m: "f R U R' U' f'", d: 'Hoàn tất dấu cộng vàng.' }
+            ]
+          },
+          {
+            id: 'oll_sune', name: 'OLL: Sune', tag: '2L-OLL', mask: 'oll',
+            alg: "R U R' U R U2 R'",
+            rec: '1 góc vàng duy nhất, góc vàng trước-trái có mặt vàng hướng thẳng về phía bạn.',
+            chunks: [
+              { m: "R U R'", d: 'Lấy cặp F2L trước-phải lên.' },
+              { m: 'U', d: 'Đẩy cặp ra xa.' },
+              { m: "R U2 R'", d: 'Đưa cặp về lại bằng U2.' }
+            ]
+          },
+          {
+            id: 'oll_antisune', name: 'OLL: Antisune', tag: '2L-OLL', mask: 'oll',
+            alg: "R U2 R' U' R U' R'",
+            rec: 'Ngược lại với Sune: góc vàng hướng sang bên phải thay vì phía trước.',
+            chunks: [
+              { m: "R U2 R'", d: 'Đẩy cặp ra xa bằng U2.' },
+              { m: "U' R U' R'", d: 'Thu cặp về đúng vị trí.' }
+            ]
+          },
+          {
+            id: 'oll_h', name: 'OLL: H (Đôi đèn pha)', tag: '2L-OLL', mask: 'oll',
+            alg: "R U R' U R U' R' U R U2 R'",
+            rec: '0 góc vàng trên mặt U, 2 đôi đèn pha đối diện ở mặt F và B.',
+            chunks: [
+              { m: "R U R' U R U' R'", d: 'Đưa về dạng Sune.' },
+              { m: "U R U2 R'", d: 'Kết thúc như Sune.' }
+            ]
+          },
+          {
+            id: 'oll_pi', name: 'OLL: Pi', tag: '2L-OLL', mask: 'oll',
+            alg: "R U2 R2 U' R2 U' R2 U2 R",
+            rec: '0 góc vàng trên U: 1 đôi đèn pha bên trái, 2 góc hướng trước-sau bên phải.',
+            chunks: [{ m: "R U2 R2 U' R2 U' R2 U2 R", d: 'Công thức nhanh bằng ngón trỏ và cổ tay phải.' }]
+          },
+          {
+            id: 'oll_u', name: 'OLL: U (Headlights)', tag: '2L-OLL', mask: 'oll',
+            alg: "R2 D R' U2 R D' R' U2 R'",
+            rec: '2 góc vàng kề nhau trên U, 2 góc còn lại tạo đèn pha hướng về phía trước.',
+            chunks: [{ m: "R2 D R' U2 R D' R' U2 R'", d: 'Thuật toán tốc độ bằng D-flick chuẩn thi đấu.' }]
+          },
+          {
+            id: 'oll_t', name: 'OLL: T (Chameleon)', tag: '2L-OLL', mask: 'oll',
+            alg: "r U R' U' r' F R F'",
+            rec: '2 góc vàng kề nhau, 2 góc bên trái ngược chiều nhau (nhìn như mắt tắc kè).',
+            chunks: [{ m: "r U R' U' r' F R F'", d: 'Cực mượt bằng ngón trỏ trái & phải.' }]
+          },
+          {
+            id: 'oll_l2', name: 'OLL: L (Bowtie)', tag: '2L-OLL', mask: 'oll',
+            alg: "F' r U R' U' r' F R",
+            rec: '2 góc vàng nằm chéo nhau trên mặt U (hình chiếc nơ).',
+            chunks: [{ m: "F' r U R' U' r' F R", d: 'Bắt đầu bằng ngón cái kéo F\'.' }]
+          }
+        ]
+      },
+      {
+        name: 'Full OLL (Chọn lọc)',
+        cases: [
+          { id: 'oll_33', name: 'OLL 33 (Chữ T)', tag: 'OLL', mask: 'oll', alg: "R U R' U' R' F R F'", rec: 'Chữ T vàng: kết hợp Sexy Move + Sledgehammer siêu nhanh.', chunks: [{ m: "R U R' U'", d: 'Sexy Move.' }, { m: "R' F R F'", d: 'Sledgehammer.' }] },
+          { id: 'oll_45', name: 'OLL 45 (Chữ T dài)', tag: 'OLL', mask: 'oll', alg: "F R U R' U' F'", rec: 'Thế T cổ điển giống Cross thanh ngang.', chunks: [{ m: "F R U R' U' F'", d: 'F + Sexy Move + F\'.' }] },
+          { id: 'oll_31', name: 'OLL 31 (Chữ P)', tag: 'OLL', mask: 'oll', alg: "R' U' F U R U' R' F' R", rec: 'Nhóm hình chữ P với khối 2x2 vàng gọn gàng.', chunks: [{ m: "R' U' F U R U' R' F' R", d: 'Giữ cặp ổn định và lật cạnh.' }] },
+          { id: 'oll_5', name: 'OLL 5 (Vuông)', tag: 'OLL', mask: 'oll', alg: "r' U2 R U R' U r", rec: 'Khối 2x2 vuông góc vàng mặt trên.', chunks: [{ m: "r' U2 R U R' U r", d: 'Dùng lớp rộng r mượt mà.' }] },
+          { id: 'oll_9', name: 'OLL 9 (Cá / Fish)', tag: 'OLL', mask: 'oll', alg: "R U R' U' R' F R2 U R' U' F'", rec: 'Hình con cá rõ rệt trên mặt vàng.', chunks: [{ m: "R U R' U' R' F R2 U R' U' F'", d: 'Biến thể của T-Perm ngắn gọn.' }] },
+          { id: 'oll_36', name: 'OLL 36 (Chữ W)', tag: 'OLL', mask: 'oll', alg: "L' U' L U' L' U L U L F' L' F", rec: 'Hình chữ W đối xứng dễ nhận diện.', chunks: [{ m: "L' U' L U' L' U L U L F' L' F", d: 'Xoay mượt bằng tay trái.' }] }
+        ]
+      },
+      {
+        name: 'Full 21 PLL (Chuẩn WCA)',
+        cases: [
+          { id: 'pll_ua', name: 'PLL: Ua-Perm', tag: '2L-PLL', mask: 'pll', alg: "R U' R U R U R U' R' U' R2", rec: '3 cạnh xoay ngược chiều kim đồng hồ. Mặt sau có thanh 3 viên đồng màu.', chunks: [{ m: "R U' R U R U R", d: 'Kéo vòng lên bằng ngón trỏ.' }, { m: "U' R' U' R2", d: 'Đóng cạnh về đúng tâm.' }] },
+          { id: 'pll_ub', name: 'PLL: Ub-Perm', tag: '2L-PLL', mask: 'pll', alg: "R2 U R U R' U' R' U' R' U R'", rec: '3 cạnh xoay cùng chiều kim đồng hồ. Đảo ngược lại với Ua.', chunks: [{ m: "R2 U R U R'", d: 'Mở mặt phải.' }, { m: "U' R' U' R' U R'", d: 'Đảo 3 cạnh về vị trí.' }] },
+          { id: 'pll_h', name: 'PLL: H-Perm', tag: '2L-PLL', mask: 'pll', alg: "M2 U M2 U2 M2 U M2", rec: '4 góc đã đúng, đổi chéo 2 cặp cạnh đối diện nhau.', chunks: [{ m: 'M2 U M2', d: 'Hoán vị cặp cạnh đầu.' }, { m: 'U2 M2 U M2', d: 'Đổi cặp còn lại.' }] },
+          { id: 'pll_z', name: 'PLL: Z-Perm', tag: '2L-PLL', mask: 'pll', alg: "M' U M2 U M2 U M' U2 M2", rec: 'Đổi chỗ 2 cặp cạnh kề nhau (không thanh 3x1).', chunks: [{ m: "M' U M2 U M2", d: 'Dịch lát giữa M2.' }, { m: "U M' U2 M2", d: 'Khóa lại bằng M2 cuối.' }] },
+          { id: 'pll_t', name: 'PLL: T-Perm', tag: '2L-PLL', mask: 'pll', alg: "R U R' U' R' F R2 U' R' U' R U R' F'", rec: 'Đèn pha bên trái, 2 thanh 2x1 song song. Phổ biến nhất!', chunks: [{ m: "R U R' U' R' F R2", d: 'Phần đầu giống Sexy + Sledge.' }, { m: "U' R' U' R U R' F'", d: 'Kết thúc mượt bằng F\'.' }] },
+          { id: 'pll_jb', name: 'PLL: Jb-Perm', tag: 'PLL', mask: 'pll', alg: "R U R' F' R U R' U' R' F R2 U' R' U'", rec: 'Thanh 3x1 hoàn chỉnh ở bên trái, đổi 2 góc & 2 cạnh phải.', chunks: [{ m: "R U R' F'", d: 'Bắt đầu với cạnh trước.' }, { m: "R U R' U' R' F R2 U' R' U'", d: 'Đoạn T-Perm dịch pha.' }] },
+          { id: 'pll_ja', name: 'PLL: Ja-Perm', tag: 'PLL', mask: 'pll', alg: "L' U' L F L' U' L U L F' L2 U L U", rec: 'Đối xứng tay trái của Jb-Perm.', chunks: [{ m: "L' U' L F L' U' L U L F' L2 U L U", d: 'Thực hiện hoàn toàn bằng tay trái.' }] },
+          { id: 'pll_y', name: 'PLL: Y-Perm', tag: '2L-PLL', mask: 'pll', alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'", rec: 'Không có đèn pha, đổi 2 góc chéo nhau. Dùng cho 2-Look PLL.', chunks: [{ m: "F R U' R' U' R U R' F'", d: 'Nửa đầu: lấy góc chéo.' }, { m: "R U R' U' R' F R F'", d: 'Sexy Move + Sledgehammer.' }] },
+          { id: 'pll_f', name: 'PLL: F-Perm', tag: 'PLL', mask: 'pll', alg: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R", rec: '1 thanh 3x1 duy nhất ở mặt trái, không còn cặp đối xứng nào.', chunks: [{ m: "R' U' F'", d: 'Setup 3 bước vào T-Perm.' }, { m: "R U R' U' R' F R2 U' R' U' R U R' U R", d: 'Biến thể T-Perm mở rộng.' }] },
+          { id: 'pll_aa', name: 'PLL: Aa-Perm', tag: 'PLL', mask: 'pll', alg: "x R' U R' D2 R U' R' D2 R2 x'", rec: 'Xoay vòng 3 góc ngược chiều, có 1 khối 2x2 góc-cạnh.', chunks: [{ m: "x R' U R' D2 R U' R' D2 R2 x'", d: 'Đẩy ngón đeo nhẫn D2 nhanh.' }] },
+          { id: 'pll_ab', name: 'PLL: Ab-Perm', tag: 'PLL', mask: 'pll', alg: "x R2 D2 R U R' D2 R U' R x'", rec: 'Đảo ngược của Aa-Perm.', chunks: [{ m: "x R2 D2 R U R' D2 R U' R x'", d: 'Chuyển góc bằng D2 đôi.' }] },
+          { id: 'pll_e', name: 'PLL: E-Perm', tag: 'PLL', mask: 'pll', alg: "x' R U' R' D R U R' D' R U R' D R U' R' D' x", rec: 'Tất cả 4 cạnh đã đúng, hoán đổi 2 cặp góc đối xứng.', chunks: [{ m: "x' R U' R' D R U R' D'", d: 'Cụm commutator góc 1.' }, { m: "R U R' D R U' R' D' x", d: 'Cụm commutator góc 2.' }] },
+          { id: 'pll_ra', name: 'PLL: Ra-Perm', tag: 'PLL', mask: 'pll', alg: "R U' R' U' R U R D R' U' R D' R' U2 R' U'", rec: '1 đèn pha trái + 1 thanh 2x1 trước-phải.', chunks: [{ m: "R U' R' U' R U R D R' U' R D' R' U2 R' U'", d: 'Tận dụng đẩy D & D\'.' }] },
+          { id: 'pll_rb', name: 'PLL: Rb-Perm', tag: 'PLL', mask: 'pll', alg: "R' U2 R U2 R' F R U R' U' R' F' R2 U'", rec: '1 đèn pha trước + 1 thanh 2x1 bên phải.', chunks: [{ m: "R' U2 R U2 R' F R U R' U' R' F' R2 U'", d: 'Bắt đầu với nhịp U2 đôi.' }] },
+          { id: 'pll_v', name: 'PLL: V-Perm', tag: 'PLL', mask: 'pll', alg: "R' U R' U' y R' F' R2 U' R' U R' F R F", rec: '1 khối 2x2 góc-cạnh, đổi chéo góc và cạnh đối diện.', chunks: [{ m: "R' U R' U' y R' F' R2 U' R' U R' F R F", d: 'Xoay y nhẹ giữa chừng.' }] },
+          { id: 'pll_na', name: 'PLL: Na-Perm', tag: 'PLL', mask: 'pll', alg: "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", rec: '2 cặp đối xứng thanh 2x1 bên phải.', chunks: [{ m: "R U R' U", d: 'Setup Jb-Perm.' }, { m: "R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", d: 'Jb-Perm + trả setup.' }] },
+          { id: 'pll_nb', name: 'PLL: Nb-Perm', tag: 'PLL', mask: 'pll', alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R", rec: '2 cặp đối xứng thanh 2x1 bên trái.', chunks: [{ m: "R' U R U' R' F' U' F R U R' F R' F' R U' R", d: 'Mượt mà không cần xoay khối.' }] },
+          { id: 'pll_ga', name: 'PLL: Ga-Perm', tag: 'PLL', mask: 'pll', alg: "R2 U R' U R' U' R U' R2 U' D R' U R D'", rec: 'Đèn pha trái, thanh 2x1 ở mặt trước bên phải.', chunks: [{ m: "R2 U R' U R' U' R U' R2", d: 'Đưa góc vào quỹ đạo.' }, { m: "U' D R' U R D'", d: 'Flick đồng thời U\' D.' }] },
+          { id: 'pll_gb', name: 'PLL: Gb-Perm', tag: 'PLL', mask: 'pll', alg: "R' U' R U D' R2 U R' U R U' R U' R2 D", rec: 'Đèn pha trái, thanh 2x1 ở mặt sau bên phải.', chunks: [{ m: "R' U' R U D'", d: 'Flick U D\' cùng nhịp.' }, { m: "R2 U R' U R U' R U' R2 D", d: 'Kết thúc bằng D.' }] },
+          { id: 'pll_gc', name: 'PLL: Gc-Perm', tag: 'PLL', mask: 'pll', alg: "R2 U' R U' R U R' U R2 U D' R U' R' D", rec: 'Đèn pha trái, thanh 2x1 ở mặt phải phía sau.', chunks: [{ m: "R2 U' R U' R U R' U R2", d: 'Chuẩn bị lát trên.' }, { m: "U D' R U' R' D", d: 'Flick đồng thời U D\'.' }] },
+          { id: 'pll_gd', name: 'PLL: Gd-Perm', tag: 'PLL', mask: 'pll', alg: "R U R' U' D R2 U' R U' R' U R' U R2 D'", rec: 'Đèn pha trái, thanh 2x1 ở mặt trước bên trái.', chunks: [{ m: "R U R' U' D", d: 'Mở bằng Sexy ngắn + D.' }, { m: "R2 U' R U' R' U R' U R2 D'", d: 'Đóng lại bằng D\'.' }] }
+        ]
+      }
+    ]
+  },
+  {
+    method: 'ROUX',
+    title: 'ROUX (Block & M-Slice)',
+    branches: [
+      {
+        name: 'FB & SB (Khối 1x2x3)',
+        cases: [
+          {
+            id: 'roux_fb', name: 'First Block (Khối trái 1x2x3)', tag: 'FB', mask: 'all',
+            alg: "D' R' F' U' R2",
+            rec: 'Xây dựng khối 1x2x3 hoàn toàn tự do bên mặt L (không cần giải Cross).',
+            chunks: [{ m: "D' R' F' U' R2", d: 'Ghép 1 cặp 2x2x1 rồi nối thêm cạnh-góc còn lại.' }]
+          },
+          {
+            id: 'roux_sb', name: 'Second Block (Khối phải 1x2x3)', tag: 'SB', mask: 'all',
+            alg: "r U R' U' r' U R",
+            rec: 'Chỉ sử dụng nhóm bước <R, r, U, M> tốc độ cao để hoàn tất khối phải.',
+            chunks: [{ m: "r U R' U' r' U R", d: 'Tận dụng lớp rộng r để không làm hỏng khối trái.' }]
+          }
+        ]
+      },
+      {
+        name: 'CMLL (Góc tầng trên)',
+        cases: [
+          { id: 'cmll_sune', name: 'CMLL: Sune', tag: 'CMLL', mask: 'oll', alg: "R U R' U R U2 R'", rec: 'Hoán vị và định hướng đồng thời 4 góc mà KHÔNG cần quan tâm cạnh M.', chunks: [{ m: "R U R' U R U2 R'", d: 'Sune chuẩn giải nhanh góc trên.' }] },
+          { id: 'cmll_t', name: 'CMLL: T-Case', tag: 'CMLL', mask: 'oll', alg: "r U R' U' r' F R F'", rec: 'CMLL nhóm T kinh điển.', chunks: [{ m: "r U R' U' r' F R F'", d: 'Cực ngắn và bảo toàn 2 khối SB/FB.' }] },
+          { id: 'cmll_h', name: 'CMLL: H-Case', tag: 'CMLL', mask: 'oll', alg: "R U R' U R U' R' U R U2 R'", rec: 'Đôi đèn pha đối diện.', chunks: [{ m: "R U R' U R U' R' U R U2 R'", d: 'Double Sune.' }] }
+        ]
+      },
+      {
+        name: 'LSE (6 cạnh cuối — M-Slice)',
+        cases: [
+          { id: 'lse_eo', name: '4a: EO (Định hướng 6 cạnh)', tag: 'LSE', mask: 'all', alg: "M' U M U2 M' U M", rec: 'Đưa toàn bộ 6 cạnh còn lại về hướng tốt (Mặt U chỉ có Vàng/Trắng).', chunks: [{ m: "M' U M", d: 'Đẩy 2 cạnh xấu lên.' }, { m: "U2 M' U M", d: 'Cân bằng lại lát M.' }] },
+          { id: 'lse_4c', name: '4c: Hoán vị lát M cuối', tag: 'LSE', mask: 'all', alg: "M2 U2 M2", rec: 'Đổi chỗ 2 cặp cạnh đối diện ở bước cuối cùng của Roux.', chunks: [{ m: 'M2 U2 M2', d: 'Hoàn tất khối Rubik chỉ trong 3 nhịp!' }] }
+        ]
+      }
+    ]
+  },
+  {
+    method: 'ZB',
+    title: 'ZB & Cầu nối nâng cao',
+    branches: [
+      {
+        name: 'ZBLS, WV, COLL & ZBLL',
+        cases: [
+          { id: 'zbls_1', name: 'ZBLS: Hedge vs Sledge', tag: 'ZBLS', mask: 'f2l', alg: "R' F R F'", rec: 'Chèn cặp F2L cuối bằng Sledgehammer để ép dấu cộng vàng luôn hoàn thiện!', chunks: [{ m: "R' F R F'", d: 'Xoay cạnh tầng trên trong lúc chèn cặp cuối.' }] },
+          { id: 'wv_1', name: 'Winter Variation (WV #1)', tag: 'WV', mask: 'oll', alg: "R U' R'", rec: 'Khi dấu cộng vàng đã xong và cặp cuối sẵn sàng: chèn để BỎ QUA hoàn toàn bước OLL!', chunks: [{ m: "R U' R'", d: 'Định hướng cả 4 góc vàng chỉ trong lúc chèn cặp.' }] },
+          { id: 'coll_t', name: 'COLL: Nhóm T', tag: 'COLL', mask: 'oll', alg: "R U2 R' U' R U' R2 U2 R U R' U R", rec: 'Giải góc mà giữ nguyên dấu cộng vàng -> Đảm bảo luôn gặp PLL cạnh dễ (Ua/Ub/H/Z).', chunks: [{ m: "R U2 R' U' R U' R2 U2 R U R' U R", d: 'Loại bỏ hoàn toàn 17 thế PLL khó.' }] },
+          { id: 'zbll_h', name: 'ZBLL: Nhóm H (1-Look LL)', tag: 'ZBLL', mask: 'pll', alg: "M2 U M2 U2 M2 U M2", rec: 'ZBLL có 493 thế cho phép giải xong toàn bộ tầng cuối trong đúng 1 thuật toán duy nhất.', chunks: [{ m: 'M2 U M2 U2 M2 U M2', d: 'Ví dụ gọn khi các góc đã đúng vị trí.' }] }
+        ]
+      }
+    ]
+  },
+  {
+    method: 'ZZ',
+    title: 'ZZ & Cơ bản (LBL)',
+    branches: [
+      {
+        name: 'ZZ & Người mới (LBL)',
+        cases: [
+          { id: 'zz_eo', name: 'ZZ: EOLine', tag: 'ZZ', mask: 'cross', alg: "F R U' R' F'", rec: 'Định hướng mọi cạnh xấu ngay đầu solve để cả phần F2L sau chỉ xoay <R, U, L>!', chunks: [{ m: "F R U' R' F'", d: 'Lật 4 cạnh mặt trước cùng lúc.' }] },
+          { id: 'lbl_c1', name: 'LBL: Góc tầng 1 (Sexy Move)', tag: 'CƠ BẢN', mask: 'all', alg: "R U R' U'", rec: 'Động tác nền tảng nhất của Rubik: lặp lại tối đa 5 lần để đưa góc trắng xuống đáy.', chunks: [{ m: "R U R' U'", d: 'Lên - Sang trái - Xuống - Sang phải.' }] },
+          { id: 'lbl_e2', name: 'LBL: Cạnh tầng 2 (Phải)', tag: 'CƠ BẢN', mask: 'all', alg: "U R U' R' U' F' U F", rec: 'Công thức chuẩn để đưa cạnh từ tầng U xuống khe phải tầng 2.', chunks: [{ m: "U R U' R'", d: 'Tách cặp góc trắng.' }, { m: "U' F' U F", d: 'Ghép và đưa cả cặp về.' }] }
+        ]
+      }
+    ]
+  }
+];
+
+function getAllCases() {
+  const list = [];
+  for (const m of CURRICULUM) {
+    for (const b of m.branches) {
+      for (const c of b.cases) {
+        list.push({ ...c, method: m.method, branch: b.name });
+      }
+    }
+  }
+  return list;
+}
+const ALL_CASES = getAllCases();
+
+/* ============================================================================
+   5. DYNAMIC 2D TOP-VIEW SVG DIAGRAM GENERATOR (100% mathematically accurate)
+   ============================================================================ */
+function renderDiagramSVG(algStr, paletteKey = 'standard', size = 96) {
+  const st = createSolvedState();
+  applyAlgToState(st, invertAlg(algStr));
+  const pal = PALETTES[paletteKey] || PALETTES.standard;
+  const col = c => (c ? (pal[c] || '#999') : '#888');
+
+  const pad = 12;
+  const cell = (size - pad * 2) / 3;
+  const strip = 6;
+  let rects = '';
+
+  // Top 3x3 face (+y = index 2)
+  // Row 0 = z=-1 (back), Row 2 = z=+1 (front)
+  for (let zi = -1; zi <= 1; zi++) {
+    for (let xi = -1; xi <= 1; xi++) {
+      const x = pad + (xi + 1) * cell;
+      const y = pad + (zi + 1) * cell;
+      const c = getSticker(st, xi, 1, zi, 2);
+      rects += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cell - 1.5).toFixed(1)}" height="${(cell - 1.5).toFixed(1)}" rx="2" fill="${col(c)}" stroke="#222" stroke-width="1"/>`;
+    }
+  }
+
+  // Back strip (z=-1, face -z = 5)
+  for (let xi = -1; xi <= 1; xi++) {
+    const x = pad + (xi + 1) * cell;
+    const c = getSticker(st, xi, 1, -1, 5);
+    rects += `<rect x="${x.toFixed(1)}" y="${(pad - strip - 2).toFixed(1)}" width="${(cell - 1.5).toFixed(1)}" height="${strip}" rx="1" fill="${col(c)}" stroke="#222" stroke-width="0.8"/>`;
+  }
+  // Front strip (z=+1, face +z = 4)
+  for (let xi = -1; xi <= 1; xi++) {
+    const x = pad + (xi + 1) * cell;
+    const c = getSticker(st, xi, 1, 1, 4);
+    rects += `<rect x="${x.toFixed(1)}" y="${(pad + 3 * cell + 1).toFixed(1)}" width="${(cell - 1.5).toFixed(1)}" height="${strip}" rx="1" fill="${col(c)}" stroke="#222" stroke-width="0.8"/>`;
+  }
+  // Left strip (x=-1, face -x = 1)
+  for (let zi = -1; zi <= 1; zi++) {
+    const y = pad + (zi + 1) * cell;
+    const c = getSticker(st, -1, 1, zi, 1);
+    rects += `<rect x="${(pad - strip - 2).toFixed(1)}" y="${y.toFixed(1)}" width="${strip}" height="${(cell - 1.5).toFixed(1)}" rx="1" fill="${col(c)}" stroke="#222" stroke-width="0.8"/>`;
+  }
+  // Right strip (x=+1, face +x = 0)
+  for (let zi = -1; zi <= 1; zi++) {
+    const y = pad + (zi + 1) * cell;
+    const c = getSticker(st, 1, 1, zi, 0);
+    rects += `<rect x="${(pad + 3 * cell + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${strip}" height="${(cell - 1.5).toFixed(1)}" rx="1" fill="${col(c)}" stroke="#222" stroke-width="0.8"/>`;
+  }
+
+  return `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+}
+
+/* ============================================================================
+   6. APP STATE & PERSISTENCE
+   ============================================================================ */
+let cubeState = createSolvedState();
+let moveHistory = [];
+let currentMode = 'learn';
+let activeCase = ALL_CASES[0];
+let learnedIds = new Set();
+let solveLog = [];
+let soundEnabled = true;
+let xrayMode = false;
+let maskMode = false;
+let theme = 'light';
+
+// Skin & Tuning
+let activeSkinId = 'gan16';
+let tuning = { ...SKINS[0] };
+
+// Playback state for lesson algorithms
+let pbTokens = [];
+let pbIndex = 0;
+let pbPlaying = false;
+let pbTimer = null;
+
+// Hint arrow overlay
+let hintMove = null;
+let hintTimeout = null;
+
+// Scramble tracking
+let currentScramble = '';
+let expectedPath = []; // moves to solve current scramble/case if known
+
+// Timer state
+let timerState = 'idle'; // idle | armed | ready | running
+let timerStart = 0;
+let timerInterval = null;
+let holdTimeout = null;
+let solveMoves = 0;
+
+// Quiz state
+let quizPool = 'pll';
+let quiz2Side = false;
+let quizCurrent = null;
+let quizAnswered = false;
+let quizStreak = 0;
+let quizCorrect = 0;
+let quizTotal = 0;
+
+function loadStorage() {
+  try {
+    const l = localStorage.getItem('kubik_learned');
+    if (l) learnedIds = new Set(JSON.parse(l));
+    const s = localStorage.getItem('kubik_solves');
+    if (s) solveLog = JSON.parse(s);
+    const t = localStorage.getItem('kubik_theme');
+    if (t === 'dark') { theme = 'dark'; document.documentElement.setAttribute('data-theme', 'dark'); }
+  } catch (e) {}
+}
+function saveStorage() {
+  try {
+    localStorage.setItem('kubik_learned', JSON.stringify([...learnedIds]));
+    localStorage.setItem('kubik_solves', JSON.stringify(solveLog.slice(0, 100)));
+    localStorage.setItem('kubik_theme', theme);
+  } catch (e) {}
+}
+
+let toastEl = null, toastTimer = null;
+function toast(msg) {
+  if (!toastEl) toastEl = document.getElementById('toast');
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+/* ============================================================================
+   7. PURE HTML5 <CANVAS> 3D ENGINE WITH MAGLEV / MAGNETIC SNAP PHYSICS
+   ============================================================================ */
+const canvas = document.getElementById('cubeCanvas');
+const ctx = canvas.getContext('2d');
+
+let camYaw = -0.58;
+let camPitch = 0.44;
+let targetYaw = -0.58;
+let targetPitch = 0.44;
+
+let animQueue = [];
+let activeAnim = null; // { axis, angleSign, currentAngle, targetAngle, match, token, turns, speed, onDone, isDragRelease }
+let magPulse = 0; // 0..1 flash for X-Ray / magnetic detent
+let snapBadgeTimer = null;
+
+// Drag interaction state
+let isOrbiting = false;
+let isLayerDragging = false;
+let dragStartX = 0, dragStartY = 0;
+let lastPointerX = 0, lastPointerY = 0;
+let pickedHit = null; // { cubie, normal }
+let dragAxisInfo = null; // { axis, match, screenDx, screenDy, angle }
+let renderedFaces = []; // for hit-testing
+
+function resizeCanvas() {
+  const stage = document.getElementById('canvasStage');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = stage.clientWidth;
+  const h = stage.clientHeight;
+  canvas.width = Math.max(1, Math.floor(w * dpr));
+  canvas.height = Math.max(1, Math.floor(h * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function rotatePoint3D(x, y, z, axis, angle) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  if (axis === 0) return [x, y * c - z * s, y * s + z * c];
+  if (axis === 1) return [x * c + z * s, y, -x * s + z * c];
+  return [x * c - y * s, x * s + y * c, z];
+}
+
+function projectPoint(px, py, pz, w, h, scale) {
+  // Apply camera yaw (around Y) then pitch (around X)
+  const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+  const x1 = px * cy + pz * sy;
+  const z1 = -px * sy + pz * cy;
+  const y1 = py;
+
+  const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+  const y2 = y1 * cp - z1 * sp;
+  const z2 = y1 * sp + z1 * cp;
+  const x2 = x1;
+
+  const dist = 7.2;
+  const f = dist / (dist - z2);
+  return {
+    x: w / 2 + x2 * scale * f,
+    y: h / 2 - y2 * scale * f,
+    z: z2,
+    f
+  };
+}
+
+function shadeHex(hex, factor) {
+  if (!hex || hex[0] !== '#') return hex;
+  let n = parseInt(hex.slice(1), 16);
+  let r = Math.min(255, Math.max(0, Math.round(((n >> 16) & 255) * factor)));
+  let g = Math.min(255, Math.max(0, Math.round(((n >> 8) & 255) * factor)));
+  let b = Math.min(255, Math.max(0, Math.round((n & 255) * factor)));
+  return `rgb(${r},${g},${b})`;
+}
+
+function shouldMaskSticker(p, colorCode) {
+  if (!maskMode || !activeCase) return false;
+  const m = activeCase.mask;
+  if (!m || m === 'all') return false;
+  if (m === 'cross') return !(p.hy === -1 && (p.hx === 0 || p.hz === 0));
+  if (m === 'f2l') return p.hy === 1;
+  if (m === 'oll') return colorCode !== 'U';
+  if (m === 'pll') return false;
+  return false;
+}
+
+const FACE_NORMALS = [
+  [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]
+];
+const FACE_VERTS = [
+  [[0.5,-0.5,0.5],[0.5,-0.5,-0.5],[0.5,0.5,-0.5],[0.5,0.5,0.5]],     // +x
+  [[-0.5,-0.5,-0.5],[-0.5,-0.5,0.5],[-0.5,0.5,0.5],[-0.5,0.5,-0.5]], // -x
+  [[-0.5,0.5,0.5],[0.5,0.5,0.5],[0.5,0.5,-0.5],[-0.5,0.5,-0.5]],     // +y
+  [[-0.5,-0.5,-0.5],[0.5,-0.5,-0.5],[0.5,-0.5,0.5],[-0.5,-0.5,0.5]], // -y
+  [[-0.5,-0.5,0.5],[0.5,-0.5,0.5],[0.5,0.5,0.5],[-0.5,0.5,0.5]],     // +z
+  [[0.5,-0.5,-0.5],[-0.5,-0.5,-0.5],[-0.5,0.5,-0.5],[0.5,0.5,-0.5]]  // -z
+];
+
+function drawScene() {
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (!w || !h) return;
+  const scale = Math.min(w, h) * 0.21;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Subtle floor shadow directly under cube
+  const shY = h / 2 + scale * 1.95;
+  const shGrad = ctx.createRadialGradient(w / 2, shY, 8, w / 2, shY, scale * 1.75);
+  shGrad.addColorStop(0, theme === 'dark' ? 'rgba(0,0,0,0.45)' : 'rgba(22,22,20,0.16)');
+  shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = shGrad;
+  ctx.beginPath();
+  ctx.ellipse(w / 2, shY, scale * 1.65, scale * 0.34, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const pal = PALETTES[tuning.palette] || PALETTES.standard;
+  const finish = tuning.finish;
+  const alphaCube = xrayMode ? 0.38 : 1.0;
+
+  // Draw X-Ray Internal Magnetic Core behind/inside
+  const drawCore = () => {
+    const cProj = projectPoint(0, 0, 0, w, h, scale);
+    const coreR = scale * 0.62 * cProj.f;
+    const cc = tuning.coreColor || '#22D3EE';
+    ctx.save();
+    ctx.translate(cProj.x, cProj.y);
+
+    // Dual MagLev repelling rings or Ball-Core sphere
+    const pulse = 1 + magPulse * 0.14;
+    if (tuning.coreType === 'ballcore') {
+      const grad = ctx.createRadialGradient(-coreR * 0.25, -coreR * 0.25, 2, 0, 0, coreR * pulse);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.45, cc);
+      grad.addColorStop(1, '#1e1b24');
+      ctx.fillStyle = grad;
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath();
+      ctx.arc(0, 0, coreR * 0.72 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (tuning.coreType === 'maglev') {
+      ctx.strokeStyle = cc;
+      ctx.lineWidth = 4;
+      ctx.globalAlpha = 0.85 + magPulse * 0.15;
+      ctx.beginPath();
+      ctx.ellipse(0, -coreR * 0.16, coreR * 0.78 * pulse, coreR * 0.32, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(0, coreR * 0.16, coreR * 0.78 * pulse, coreR * 0.32, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      // Spring crosshair
+      ctx.strokeStyle = cc;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(-coreR * 0.6, 0); ctx.lineTo(coreR * 0.6, 0);
+      ctx.moveTo(0, -coreR * 0.6); ctx.lineTo(0, coreR * 0.6);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  if (xrayMode) drawCore();
+
+  const quads = [];
+  const gap = 0.03;
+
+  const animAxis = activeAnim ? activeAnim.axis : (dragAxisInfo ? dragAxisInfo.axis : -1);
+  const animAngle = activeAnim ? activeAnim.currentAngle : (dragAxisInfo ? dragAxisInfo.angle : 0);
+  const animMatch = activeAnim ? activeAnim.match : (dragAxisInfo ? dragAxisInfo.match : null);
+
+  for (const p of cubeState) {
+    const isMoving = animMatch && animMatch(p);
+    for (let fi = 0; fi < 6; fi++) {
+      const n0 = FACE_NORMALS[fi];
+      let [nx, ny, nz] = n0;
+      if (isMoving) [nx, ny, nz] = rotatePoint3D(nx, ny, nz, animAxis, animAngle);
+
+      // Camera space normal z for backface culling
+      const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+      const nx1 = nx * cy + nz * sy;
+      const nz1 = -nx * sy + nz * cy;
+      const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+      const ny2 = ny * cp - nz1 * sp;
+      const nz2 = ny * sp + nz1 * cp;
+
+      if (!xrayMode && nz2 < -0.02) continue;
+
+      const verts = FACE_VERTS[fi].map(v => {
+        let vx = p.x + v[0] * (1 - gap * 2);
+        let vy = p.y + v[1] * (1 - gap * 2);
+        let vz = p.z + v[2] * (1 - gap * 2);
+        if (isMoving) [vx, vy, vz] = rotatePoint3D(vx, vy, vz, animAxis, animAngle);
+        return projectPoint(vx, vy, vz, w, h, scale);
+      });
+
+      const avgZ = (verts[0].z + verts[1].z + verts[2].z + verts[3].z) / 4;
+      const stickerCode = p.c[fi];
+      quads.push({ verts, avgZ, stickerCode, p, fi, nx: nx1, ny: ny2, nz: nz2 });
+    }
+  }
+
+  quads.sort((a, b) => a.avgZ - b.avgZ);
+  renderedFaces = quads;
+
+  const lightX = -0.35, lightY = 0.65, lightZ = 0.68;
+
+  for (const q of quads) {
+    const v = q.verts;
+    ctx.save();
+    ctx.globalAlpha = alphaCube;
+
+    // Base plastic body
+    ctx.beginPath();
+    ctx.moveTo(v[0].x, v[0].y);
+    ctx.lineTo(v[1].x, v[1].y);
+    ctx.lineTo(v[2].x, v[2].y);
+    ctx.lineTo(v[3].x, v[3].y);
+    ctx.closePath();
+
+    const dot = Math.max(0.25, q.nx * lightX + q.ny * lightY + q.nz * lightZ);
+    const shade = finish === 'matte' ? (0.76 + dot * 0.24) : (0.72 + dot * 0.32);
+
+    if (!q.stickerCode) {
+      ctx.fillStyle = shadeHex(pal.core, 0.9);
+      ctx.fill();
+      ctx.restore();
+      continue;
+    }
+
+    const masked = shouldMaskSticker(q.p, q.stickerCode);
+    const rawHex = masked ? '#8E8C84' : pal[q.stickerCode];
+
+    if (finish === 'stickered' || finish === 'carbon') {
+      // Black body first
+      ctx.fillStyle = finish === 'carbon' ? '#1C1D20' : '#141414';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+
+      // Inset sticker
+      const cx = (v[0].x + v[1].x + v[2].x + v[3].x) / 4;
+      const cy = (v[0].y + v[1].y + v[2].y + v[3].y) / 4;
+      const inset = 0.80;
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const px = cx + (v[i].x - cx) * inset;
+        const py = cy + (v[i].y - cy) * inset;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      if (finish === 'carbon') {
+        ctx.fillStyle = '#23252A';
+        ctx.fill();
+        ctx.strokeStyle = shadeHex(rawHex, shade);
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = shadeHex(rawHex, shade);
+        ctx.fill();
+      }
+    } else {
+      // Stickerless (UV or Matte)
+      ctx.fillStyle = shadeHex(rawHex, shade);
+      ctx.fill();
+      ctx.strokeStyle = xrayMode ? 'rgba(255,255,255,0.35)' : 'rgba(20,20,18,0.52)';
+      ctx.lineWidth = xrayMode ? 1 : 1.15;
+      ctx.stroke();
+
+      // UV specular sheen
+      if (finish === 'uv' && !masked && q.nz > 0.25) {
+        const grad = ctx.createLinearGradient(v[0].x, v[0].y, v[2].x, v[2].y);
+        const sAlpha = Math.max(0, (q.nz - 0.25) * 0.28);
+        grad.addColorStop(0, `rgba(255,255,255,${sAlpha})`);
+        grad.addColorStop(0.5, 'rgba(255,255,255,0)');
+        grad.addColorStop(1, `rgba(255,255,255,${sAlpha * 0.5})`);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Magnetic snap pulse arc
+  if (magPulse > 0.02 && tuning.magnet > 0) {
+    const cProj = projectPoint(0, 0, 0, w, h, scale);
+    ctx.save();
+    ctx.strokeStyle = tuning.coreColor || '#1D4ED8';
+    ctx.globalAlpha = magPulse * 0.55;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cProj.x, cProj.y, scale * (1.82 + (1 - magPulse) * 0.22), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Next-move 3D Arrow Overlay
+  if (hintMove) {
+    drawMoveArrowOverlay(hintMove, w, h, scale);
+  }
+}
+
+function drawMoveArrowOverlay(tok, w, h, scale) {
+  const pm = parseMove(tok);
+  if (!pm) return;
+  let pts = [];
+  const d = pm.angleSign > 0 ? 1 : -1;
+  if (pm.base === 'R') pts = d < 0 ? [[1.15,-0.8,0.8],[1.15,0.8,0.8],[1.15,0.8,-0.8]] : [[1.15,0.8,-0.8],[1.15,0.8,0.8],[1.15,-0.8,0.8]];
+  else if (pm.base === 'L') pts = d > 0 ? [[-1.15,0.8,0.8],[-1.15,-0.8,0.8],[-1.15,-0.8,-0.8]] : [[-1.15,-0.8,0.8],[-1.15,0.8,0.8],[-1.15,0.8,-0.8]];
+  else if (pm.base === 'U') pts = d < 0 ? [[0.8,1.15,0.8],[-0.8,1.15,0.8],[-0.8,1.15,-0.8]] : [[-0.8,1.15,0.8],[0.8,1.15,0.8],[0.8,1.15,-0.8]];
+  else if (pm.base === 'D') pts = d > 0 ? [[-0.8,-1.15,0.8],[0.8,-1.15,0.8]] : [[0.8,-1.15,0.8],[-0.8,-1.15,0.8]];
+  else if (pm.base === 'F') pts = d < 0 ? [[-0.8,0.8,1.55],[0.8,0.8,1.55],[0.8,-0.8,1.55]] : [[0.8,0.8,1.55],[-0.8,0.8,1.55],[-0.8,-0.8,1.55]];
+  else if (pm.base === 'M') pts = d > 0 ? [[0,0.8,1.25],[0,-0.8,1.25]] : [[0,-0.8,1.25],[0,0.8,1.25]];
+  else pts = [[-0.7,1.4,0.7],[0.7,1.4,0.7]];
+
+  const pp = pts.map(p => projectPoint(p[0], p[1], p[2], w, h, scale));
+  ctx.save();
+  ctx.strokeStyle = '#D1381E';
+  ctx.fillStyle = '#D1381E';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(pp[0].x, pp[0].y);
+  for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i].x, pp[i].y);
+  ctx.stroke();
+
+  // Arrowhead
+  const last = pp[pp.length - 1], prev = pp[pp.length - 2];
+  const ang = Math.atan2(last.y - prev.y, last.x - prev.x);
+  ctx.beginPath();
+  ctx.moveTo(last.x, last.y);
+  ctx.lineTo(last.x - 11 * Math.cos(ang - 0.5), last.y - 11 * Math.sin(ang - 0.5));
+  ctx.lineTo(last.x - 11 * Math.cos(ang + 0.5), last.y - 11 * Math.sin(ang + 0.5));
+  ctx.closePath();
+  ctx.fill();
+
+  // Label badge
+  const mid = pp[0];
+  ctx.fillStyle = '#161614';
+  ctx.fillRect(mid.x - 16, mid.y - 24, 32, 18);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 11px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(tok, mid.x, mid.y - 15);
+  ctx.restore();
+}
+
+function showSnapBadge(deg) {
+  const el = document.getElementById('snapBadge');
+  el.textContent = tuning.magnet > 0 ? `SNAP • ${Math.round(deg)}°` : `NO MAG • ${Math.round(deg)}°`;
+  el.style.opacity = '1';
+  clearTimeout(snapBadgeTimer);
+  snapBadgeTimer = setTimeout(() => { el.style.opacity = '0'; }, 900);
+}
+
+function animationLoop() {
+  // Smooth camera damping
+  camYaw += (targetYaw - camYaw) * 0.14;
+  camPitch += (targetPitch - camPitch) * 0.14;
+  if (magPulse > 0) magPulse = Math.max(0, magPulse - 0.045);
+
+  if (!activeAnim && animQueue.length > 0) {
+    activeAnim = animQueue.shift();
+  }
+
+  if (activeAnim) {
+    const step = activeAnim.speed;
+    const diff = activeAnim.targetAngle - activeAnim.currentAngle;
+    if (Math.abs(diff) <= step) {
+      activeAnim.currentAngle = activeAnim.targetAngle;
+      if (activeAnim.commitMove) {
+        applyMoveToState(cubeState, activeAnim.token);
+      }
+      if (tuning.magnet >= 6) magPulse = 0.9;
+      Sound.playTurn(tuning, true);
+      const doneCb = activeAnim.onDone;
+      activeAnim = null;
+      updateHud();
+      if (doneCb) doneCb();
+    } else {
+      activeAnim.currentAngle += Math.sign(diff) * step;
+    }
+  }
+
+  drawScene();
+  requestAnimationFrame(animationLoop);
+}
+
+/* ============================================================================
+   8. POINTER EVENTS (Direct Layer Drag + Orbit Camera)
+   ============================================================================ */
+function pointInQuad(px, py, v) {
+  let inside = false;
+  for (let i = 0, j = 3; i < 4; j = i++) {
+    const xi = v[i].x, yi = v[i].y;
+    const xj = v[j].x, yj = v[j].y;
+    const intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi + 1e-6) + xi);
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function hitTestSticker(x, y) {
+  for (let i = renderedFaces.length - 1; i >= 0; i--) {
+    const q = renderedFaces[i];
+    if (q.stickerCode && pointInQuad(x, y, q.verts)) return q;
+  }
+  return null;
+}
+
+canvas.addEventListener('pointerdown', e => {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  dragStartX = lastPointerX = x;
+  dragStartY = lastPointerY = y;
+  canvas.setPointerCapture(e.pointerId);
+
+  if (e.button === 2 || activeAnim) {
+    isOrbiting = true;
+    return;
+  }
+  const hit = hitTestSticker(x, y);
+  if (hit) {
+    pickedHit = hit;
+    isLayerDragging = true;
+    dragAxisInfo = null;
+  } else {
+    isOrbiting = true;
+  }
+});
+
+canvas.addEventListener('pointermove', e => {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const dx = x - lastPointerX;
+  const dy = y - lastPointerY;
+  lastPointerX = x;
+  lastPointerY = y;
+
+  if (isOrbiting) {
+    targetYaw += dx * 0.011;
+    targetPitch = Math.max(-1.25, Math.min(1.25, targetPitch + dy * 0.011));
+    return;
+  }
+
+  if (isLayerDragging && pickedHit) {
+    const totDx = x - dragStartX;
+    const totDy = y - dragStartY;
+    if (!dragAxisInfo && Math.hypot(totDx, totDy) > 7) {
+      // Determine turn axis from face normal & drag direction
+      const p = pickedHit.p;
+      const fi = pickedHit.fi;
+      const horiz = Math.abs(totDx) >= Math.abs(totDy);
+      let axis = 1, match = q => q.y === p.y, sign = 1;
+      if (fi === 2 || fi === 3) {
+        axis = horiz ? 2 : 0;
+        match = axis === 2 ? (q => q.z === p.z) : (q => q.x === p.x);
+      } else {
+        if (horiz) {
+          axis = 1;
+          match = q => q.y === p.y;
+        } else {
+          axis = (fi === 4 || fi === 5) ? 0 : 2;
+          match = axis === 0 ? (q => q.x === p.x) : (q => q.z === p.z);
+        }
+      }
+      dragAxisInfo = { axis, match, angle: 0, sign, horiz };
+    }
+    if (dragAxisInfo) {
+      const delta = (dragAxisInfo.horiz ? dx : -dy) * 0.012;
+      dragAxisInfo.angle += delta;
+    }
+  }
+});
+
+canvas.addEventListener('pointerup', e => {
+  if (isLayerDragging && dragAxisInfo) {
+    const rawAng = dragAxisInfo.angle;
+    const deg = Math.abs(rawAng * 180 / Math.PI);
+    const snapThreshold = tuning.magnet > 0 ? Math.max(12, 34 - tuning.magnet * 2.1) : 45;
+    let targetAng = 0;
+    let tok = null;
+    if (deg >= snapThreshold) {
+      const dir = Math.sign(rawAng);
+      targetAng = dir * (Math.PI / 2);
+      // Map axis + match slice to move token
+      const ax = dragAxisInfo.axis;
+      const p = pickedHit.p;
+      if (ax === 0) {
+        if (p.x === 1) tok = dir < 0 ? 'R' : "R'";
+        else if (p.x === -1) tok = dir > 0 ? 'L' : "L'";
+        else tok = dir > 0 ? 'M' : "M'";
+      } else if (ax === 1) {
+        if (p.y === 1) tok = dir < 0 ? 'U' : "U'";
+        else if (p.y === -1) tok = dir > 0 ? 'D' : "D'";
+        else tok = dir > 0 ? 'E' : "E'";
+      } else {
+        if (p.z === 1) tok = dir < 0 ? 'F' : "F'";
+        else if (p.z === -1) tok = dir > 0 ? 'B' : "B'";
+        else tok = dir < 0 ? 'S' : "S'";
+      }
+      showSnapBadge(deg);
+    }
+
+    const baseSpeed = 0.08 + (tuning.speed / 10) * 0.22;
+    const info = dragAxisInfo;
+    activeAnim = {
+      axis: info.axis,
+      match: info.match,
+      currentAngle: rawAng,
+      targetAngle: targetAng,
+      speed: tok ? baseSpeed : baseSpeed * 0.85,
+      token: tok,
+      commitMove: !!tok,
+      onDone: () => {
+        if (tok) recordUserMove(tok);
+      }
+    };
+  }
+  isOrbiting = false;
+  isLayerDragging = false;
+  pickedHit = null;
+  dragAxisInfo = null;
+});
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ============================================================================
+   9. MOVE EXECUTION, UNDO, HINT & PLAYBACK
+   ============================================================================ */
+function queueMove(tok, commitHistory = true, onDone = null, speedMul = 1) {
+  const pm = parseMove(tok);
+  if (!pm) return;
+  const spd = (0.11 + (tuning.speed / 10) * 0.22) * speedMul;
+  const targetAngle = pm.angleSign * (Math.PI / 2) * pm.turns;
+  animQueue.push({
+    axis: pm.axis,
+    match: pm.match,
+    currentAngle: 0,
+    targetAngle,
+    speed: spd,
+    token: tok,
+    commitMove: true,
+    onDone: () => {
+      if (commitHistory) recordUserMove(tok);
+      if (onDone) onDone();
+    }
+  });
+}
+
+function recordUserMove(tok) {
+  moveHistory.push(tok);
+  if (timerState === 'running') solveMoves++;
+  if (expectedPath.length > 0) {
+    if (expectedPath[0] === tok) expectedPath.shift();
+    else expectedPath.unshift(invertMove(tok));
+  }
+  if (timerState === 'running' && isStateSolved(cubeState)) {
+    stopTimer(true);
+  }
+  updateHud();
+}
+
+function userMove(tok) {
+  hintMove = null;
+  queueMove(tok, true);
+}
+
+function applyMove(tok, instant = false) {
+  if (instant) {
+    applyMoveToState(cubeState, tok);
+    Sound.playTurn(tuning, false);
+    updateHud();
+  } else {
+    queueMove(tok, false);
+  }
+}
+
+function undoLastMove() {
+  if (moveHistory.length === 0) return toast('Chưa có bước nào để hoàn tác');
+  const last = moveHistory.pop();
+  const inv = invertMove(last);
+  queueMove(inv, false, () => updateHud());
+}
+
+function resetCubeSolved() {
+  stopPlayback();
+  animQueue = [];
+  activeAnim = null;
+  cubeState = createSolvedState();
+  moveHistory = [];
+  expectedPath = [];
+  hintMove = null;
+  updateHud();
+  toast('Đã đưa khối về trạng thái giải sẵn');
+}
+
+function resetCamera() {
+  targetYaw = -0.58;
+  targetPitch = 0.44;
+}
+
+function playSexyDemo() {
+  const seq = ["R", "U", "R'", "U'"];
+  seq.forEach(t => queueMove(t, false));
+  toast(`Thử cảm giác: ${tuning.name}`);
+}
+
+function giveHint() {
+  if (isStateSolved(cubeState)) return toast('Khối đã được giải hoàn toàn!');
+  if (expectedPath.length === 0) return toast('Hãy nạp một bài học hoặc tạo Scramble để dùng Gợi ý');
+  const next = expectedPath[0];
+  hintMove = next;
+  clearTimeout(hintTimeout);
+  hintTimeout = setTimeout(() => { hintMove = null; }, 4000);
+  toast(`Gợi ý bước kế tiếp: ${next}`);
+}
+
+function updateHud() {
+  const solved = isStateSolved(cubeState);
+  const stEl = document.getElementById('statusText');
+  const bEl = document.getElementById('statusBadge');
+  stEl.textContent = solved ? 'ĐÃ GIẢI' : 'CHƯA GIẢI';
+  bEl.classList.toggle('solved', solved);
+  document.getElementById('moveCountHud').textContent = moveHistory.length;
+  document.getElementById('magHud').textContent = `${tuning.magnet}/10`;
+}
+
+/* ============================================================================
+   10. SCRAMBLE ENGINE (10 MODES)
+   ============================================================================ */
+function randMoves(len, pool = ['R', 'L', 'U', 'D', 'F', 'B']) {
+  const mods = ['', "'", '2'];
+  const out = [];
+  let prev = '';
+  for (let i = 0; i < len; i++) {
+    let f;
+    do { f = pool[Math.floor(Math.random() * pool.length)]; } while (f === prev);
+    prev = f;
+    out.push(f + mods[Math.floor(Math.random() * mods.length)]);
+  }
+  return out.join(' ');
+}
+
+function generateNewScramble() {
+  stopPlayback();
+  animQueue = [];
+  activeAnim = null;
+  const type = document.getElementById('scrambleType').value;
+  let scr = '';
+  let solPath = [];
+
+  if (type === 'wca') {
+    scr = randMoves(20);
+    solPath = tokenizeAlg(invertAlg(scr));
+  } else if (type === 'cross_easy') {
+    scr = randMoves(4);
+    solPath = tokenizeAlg(invertAlg(scr));
+  } else if (type === 'cross_std') {
+    scr = randMoves(7);
+    solPath = tokenizeAlg(invertAlg(scr));
+  } else if (type === 'xcross') {
+    const c = ALL_CASES.find(x => x.id === 'xcross_1');
+    scr = invertAlg(c.alg);
+    solPath = tokenizeAlg(c.alg);
+  } else if (type === 'f2l_all') {
+    scr = randMoves(12, ['R', 'U', 'L', 'F']);
+    solPath = tokenizeAlg(invertAlg(scr));
+  } else if (type === 'f2l_last') {
+    const pool = ALL_CASES.filter(x => x.tag === 'F2L');
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    scr = invertAlg(c.alg);
+    solPath = tokenizeAlg(c.alg);
+  } else if (type === 'oll') {
+    const pool = ALL_CASES.filter(x => x.tag === '2L-OLL' || x.tag === 'OLL');
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    scr = invertAlg(c.alg);
+    solPath = tokenizeAlg(c.alg);
+  } else if (type === 'pll') {
+    const pool = ALL_CASES.filter(x => x.tag === 'PLL' || x.tag === '2L-PLL');
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    scr = invertAlg(c.alg);
+    solPath = tokenizeAlg(c.alg);
+  } else if (type === 'zb') {
+    const pool = ALL_CASES.filter(x => x.method === 'ZB');
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    scr = invertAlg(c.alg);
+    solPath = tokenizeAlg(c.alg);
+  } else if (type === 'roux') {
+    const pool = ALL_CASES.filter(x => x.method === 'ROUX');
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    scr = invertAlg(c.alg);
+    solPath = tokenizeAlg(c.alg);
+  }
+
+  cubeState = createSolvedState();
+  applyAlgToState(cubeState, scr);
+  moveHistory = [];
+  currentScramble = scr;
+  expectedPath = solPath;
+  hintMove = null;
+  document.getElementById('scrambleDisplay').textContent = scr;
+  updateHud();
+}
+
+function copyScramble() {
+  const txt = currentScramble || document.getElementById('scrambleDisplay').textContent;
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('Đã sao chép Scramble!'); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+/* ============================================================================
+   11. UI RENDERING: LEFT TREE, RIGHT PANEL (LEARN / TIMER / QUIZ)
+   ============================================================================ */
+let openMethods = new Set(['CFOP']);
+
+function renderMethodTree() {
+  const box = document.getElementById('methodTree');
+  let html = '';
+  for (const m of CURRICULUM) {
+    const mCases = m.branches.flatMap(b => b.cases);
+    const doneCount = mCases.filter(c => learnedIds.has(c.id)).length;
+    const isOpen = openMethods.has(m.method);
+    html += `<div class="method-group">
+      <button class="method-head" onclick="toggleMethodGroup('${m.method}')">
+        <span>${m.title}</span>
+        <span class="method-meta">${doneCount}/${mCases.length} ${isOpen ? '▾' : '▸'}</span>
+      </button>`;
+    if (isOpen) {
+      for (const b of m.branches) {
+        html += `<div class="sub-branch-head"><span>${b.name}</span><span>${b.cases.length}</span></div>`;
+        for (const c of b.cases) {
+          const done = learnedIds.has(c.id);
+          const act = activeCase && activeCase.id === c.id;
+          html += `<button class="case-item ${act ? 'active' : ''}" onclick="selectCase('${c.id}')">
+            <span style="display:flex;align-items:center;gap:7px;min-width:0;">
+              <span class="case-check ${done ? 'done' : ''}" onclick="event.stopPropagation();toggleLearned('${c.id}')">${done ? '✓' : ''}</span>
+              <span class="case-item-name">${c.name}</span>
+            </span>
+            <span class="case-item-tag">${c.tag}</span>
+          </button>`;
+        }
+      }
+    }
+    html += '</div>';
+  }
+  box.innerHTML = html;
+  document.getElementById('totalProgress').textContent = `${learnedIds.size}/${ALL_CASES.length}`;
+}
+
+function toggleMethodGroup(key) {
+  if (openMethods.has(key)) openMethods.delete(key);
+  else openMethods.add(key);
+  renderMethodTree();
+}
+
+function toggleLearned(id) {
+  if (learnedIds.has(id)) learnedIds.delete(id);
+  else learnedIds.add(id);
+  saveStorage();
+  renderMethodTree();
+  if (currentMode === 'learn') renderLearnPanel();
+}
+
+function selectCase(id, loadToCube = true) {
+  const found = ALL_CASES.find(c => c.id === id);
+  if (!found) return;
+  stopPlayback();
+  activeCase = found;
+  pbTokens = tokenizeAlg(found.alg);
+  pbIndex = 0;
+  if (loadToCube) {
+    cubeState = createSolvedState();
+    applyAlgToState(cubeState, invertAlg(found.alg));
+    moveHistory = [];
+    expectedPath = pbTokens.slice();
+    currentScramble = invertAlg(found.alg);
+    document.getElementById('scrambleDisplay').textContent = currentScramble;
+    hintMove = pbTokens[0] || null;
+  }
+  openMethods.add(found.method);
+  if (currentMode === 'library') setMode('learn');
+  renderMethodTree();
+  renderLearnPanel();
+  updateHud();
+}
+
+function stepPlayback(delta) {
+  if (!activeCase || pbTokens.length === 0) return;
+  if (delta === 'start') {
+    stopPlayback();
+    cubeState = createSolvedState();
+    applyAlgToState(cubeState, invertAlg(activeCase.alg));
+    pbIndex = 0;
+    hintMove = pbTokens[0] || null;
+    updateHud();
+    renderLearnPanel();
+    return;
+  }
+  if (delta === 'end') {
+    stopPlayback();
+    cubeState = createSolvedState();
+    pbIndex = pbTokens.length;
+    hintMove = null;
+    updateHud();
+    renderLearnPanel();
+    return;
+  }
+  if (delta > 0 && pbIndex < pbTokens.length) {
+    const tok = pbTokens[pbIndex];
+    pbIndex++;
+    hintMove = pbTokens[pbIndex] || null;
+    queueMove(tok, false);
+    renderLearnPanel();
+  } else if (delta < 0 && pbIndex > 0) {
+    pbIndex--;
+    const tok = invertMove(pbTokens[pbIndex]);
+    hintMove = pbTokens[pbIndex];
+    queueMove(tok, false);
+    renderLearnPanel();
+  }
+}
+
+function togglePlay() {
+  if (pbPlaying) return stopPlayback();
+  if (pbIndex >= pbTokens.length) stepPlayback('start');
+  pbPlaying = true;
+  renderLearnPanel();
+  pbTimer = setInterval(() => {
+    if (pbIndex >= pbTokens.length) { stopPlayback(); return; }
+    if (!activeAnim && animQueue.length === 0) stepPlayback(1);
+  }, 560);
+}
+
+function stopPlayback() {
+  pbPlaying = false;
+  clearInterval(pbTimer);
+  pbTimer = null;
+  if (currentMode === 'learn') renderLearnPanel();
+}
+
+function renderLearnPanel() {
+  document.getElementById('rightPanelLabel').textContent = 'CHI TIẾT BÀI HỌC';
+  document.getElementById('rightPanelTag').textContent = activeCase.tag;
+  const done = learnedIds.has(activeCase.id);
+  const svg = renderDiagramSVG(activeCase.alg, tuning.palette, 96);
+
+  const toksHtml = pbTokens.map((t, i) => {
+    const cls = i < pbIndex ? 'done' : (i === pbIndex ? 'cur' : '');
+    return `<span class="alg-tok ${cls}">${t}</span>`;
+  }).join('');
+
+  const chunksHtml = (activeCase.chunks || []).map(ch => `
+    <div class="chunk-item">
+      <div class="chunk-moves">${ch.m}</div>
+      <div class="chunk-desc">${ch.d}</div>
+    </div>`).join('');
+
+  document.getElementById('rightPanelBody').innerHTML = `
+    <div class="section-box">
+      <div class="case-title-row">
+        <div class="case-title">${activeCase.name}</div>
+        <button class="btn btn-sm ${done ? 'btn-ok' : ''}" onclick="toggleLearned('${activeCase.id}')">${done ? '✓ Đã thuộc' : 'Đánh dấu thuộc'}</button>
+      </div>
+      <div class="diagram-row">
+        <div class="svg-frame">${svg}</div>
+        <div style="flex:1;font-size:11.5px;color:var(--ink-2);line-height:1.45;">
+          <strong style="color:var(--ink);display:block;margin-bottom:3px;">Cách nhận diện:</strong>
+          ${activeCase.rec}
+        </div>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="panel-label">CÔNG THỨC (${pbTokens.length} BƯỚC)</span>
+        <button class="btn btn-sm" onclick="selectCase('${activeCase.id}', true)">Đưa thế lên khối</button>
+      </div>
+      <div class="alg-box">${toksHtml}</div>
+      <div class="playback-bar">
+        <button class="btn btn-sm" onclick="stepPlayback('start')" title="Về đầu thế">|&lt;</button>
+        <button class="btn btn-sm" onclick="stepPlayback(-1)" title="Lùi 1 bước">&lt;</button>
+        <button class="btn btn-sm btn-primary" style="flex:1;" onclick="togglePlay()">${pbPlaying ? 'Tạm dừng' : 'Giải mẫu từng bước'}</button>
+        <button class="btn btn-sm" onclick="stepPlayback(1)" title="Tiến 1 bước">&gt;</button>
+        <button class="btn btn-sm" onclick="stepPlayback('end')" title="Xem đích">&gt;|</button>
+      </div>
+    </div>
+
+    <div class="section-box" style="border-bottom:none;">
+      <span class="panel-label">GIẢI THÍCH TỪNG NHỊP</span>
+      <div class="chunk-list">${chunksHtml}</div>
+    </div>
+  `;
+}
+
+/* ============================================================================
+   12. TIMER MODE (Stackmat-style Space Hold + Ao5 / Ao12)
+   ============================================================================ */
+function fmtTime(ms) {
+  if (ms === null || ms === undefined) return '—';
+  const s = ms / 1000;
+  return s < 60 ? s.toFixed(2) : `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
+}
+
+function calcAvg(arr, n) {
+  if (arr.length < n) return null;
+  const vals = arr.slice(0, n).map(x => x.time).sort((a, b) => a - b).slice(1, -1);
+  return vals.reduce((a, b) => a + b, 0) / vals.length;
+}
+
+function renderTimerPanel() {
+  document.getElementById('rightPanelLabel').textContent = 'BỘ ĐẾM THỜI GIAN';
+  document.getElementById('rightPanelTag').textContent = 'STACKMAT';
+
+  const best = solveLog.length ? Math.min(...solveLog.map(x => x.time)) : null;
+  const ao5 = calcAvg(solveLog, 5);
+  const ao12 = calcAvg(solveLog, 12);
+  const last = solveLog[0];
+  const tps = last && last.moves ? (last.moves / (last.time / 1000)).toFixed(1) : '—';
+
+  const rows = solveLog.slice(0, 25).map((s, i) => `
+    <tr>
+      <td style="color:var(--ink-3);">${solveLog.length - i}</td>
+      <td style="font-weight:700;">${fmtTime(s.time)}</td>
+      <td>${s.moves}</td>
+      <td style="text-align:right;"><button class="btn btn-sm" style="height:20px;padding:0 5px;font-size:10px;" onclick="deleteSolve(${i})">×</button></td>
+    </tr>`).join('');
+
+  document.getElementById('rightPanelBody').innerHTML = `
+    <div class="timer-display">
+      <div class="timer-digits" id="timerDigits">${last ? fmtTime(last.time) : '0.00'}</div>
+      <div class="timer-hint">Giữ phím <strong>SPACE</strong> 0.3s đến khi chuyển xanh để bắt đầu</div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="stat-k">BEST</div><div class="stat-v" style="color:var(--ok);">${fmtTime(best)}</div></div>
+      <div class="stat-cell"><div class="stat-k">AO5</div><div class="stat-v">${fmtTime(ao5)}</div></div>
+      <div class="stat-cell"><div class="stat-k">AO12</div><div class="stat-v">${fmtTime(ao12)}</div></div>
+      <div class="stat-cell"><div class="stat-k">TPS</div><div class="stat-v">${tps}</div></div>
+    </div>
+    <div style="padding:8px 12px;border-bottom:1px solid var(--border);display:flex;gap:6px;">
+      <button class="btn btn-sm btn-primary" style="flex:1;" onclick="generateNewScramble()">Scramble mới</button>
+      <button class="btn btn-sm" onclick="clearSolves()">Xóa lịch sử</button>
+    </div>
+    <table class="solve-table">
+      <thead><tr><th>#</th><th>GIÂY</th><th>STM</th><th></th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="4" style="text-align:center;color:var(--ink-3);padding:16px;">Chưa có lượt giải nào</td></tr>'}</tbody>
+    </table>
+  `;
+}
+
+function startTimer() {
+  timerState = 'running';
+  timerStart = performance.now();
+  solveMoves = 0;
+  const el = document.getElementById('timerDigits');
+  if (el) el.className = 'timer-digits running';
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    const d = document.getElementById('timerDigits');
+    if (d) d.textContent = fmtTime(performance.now() - timerStart);
+  }, 30);
+}
+
+function stopTimer(solvedAuto = false) {
+  if (timerState !== 'running') return;
+  clearInterval(timerInterval);
+  const elapsed = performance.now() - timerStart;
+  timerState = 'idle';
+  solveLog.unshift({ time: elapsed, moves: solveMoves, scramble: currentScramble });
+  saveStorage();
+  renderTimerPanel();
+  toast(solvedAuto ? `Hoàn thành trong ${fmtTime(elapsed)}s!` : `Đã dừng: ${fmtTime(elapsed)}s`);
+}
+
+function deleteSolve(idx) {
+  solveLog.splice(idx, 1);
+  saveStorage();
+  renderTimerPanel();
+}
+function clearSolves() {
+  solveLog = [];
+  saveStorage();
+  renderTimerPanel();
+}
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space' && currentMode === 'timer') {
+    e.preventDefault();
+    if (timerState === 'running') { stopTimer(false); return; }
+    if (timerState === 'idle' && !e.repeat) {
+      timerState = 'armed';
+      const d = document.getElementById('timerDigits');
+      if (d) d.className = 'timer-digits armed';
+      holdTimeout = setTimeout(() => {
+        if (timerState === 'armed') {
+          timerState = 'ready';
+          const d2 = document.getElementById('timerDigits');
+          if (d2) d2.className = 'timer-digits ready';
+        }
+      }, 280);
+    }
+    return;
+  }
+  // Keyboard cube turn shortcuts
+  const map = { i: 'R', k: "R'", j: 'U', f: "U'", d: 'L', e: "L'", h: 'F', g: "F'", s: 'D', l: "D'", m: "M'" };
+  const k = e.key.toLowerCase();
+  if (map[k] && !e.metaKey && !e.ctrlKey) userMove(map[k]);
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'Space' && currentMode === 'timer') {
+    clearTimeout(holdTimeout);
+    if (timerState === 'ready') startTimer();
+    else if (timerState === 'armed') {
+      timerState = 'idle';
+      const d = document.getElementById('timerDigits');
+      if (d) d.className = 'timer-digits';
+    }
+  }
+});
+
+/* ============================================================================
+   13. QUIZ MODE (2-Sided Recognition Drill)
+   ============================================================================ */
+function nextQuiz() {
+  const pool = ALL_CASES.filter(c => {
+    if (quizPool === 'pll') return c.tag === 'PLL' || c.tag === '2L-PLL';
+    if (quizPool === 'oll') return c.tag === '2L-OLL' || c.tag === 'OLL';
+    if (quizPool === 'f2l') return c.tag === 'F2L';
+    return c.method === 'ROUX' || c.tag === 'CMLL';
+  });
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  const opts = [target];
+  while (opts.length < 4 && opts.length < pool.length) {
+    const r = pool[Math.floor(Math.random() * pool.length)];
+    if (!opts.some(o => o.id === r.id)) opts.push(r);
+  }
+  opts.sort(() => Math.random() - 0.5);
+  quizCurrent = { target, opts };
+  quizAnswered = false;
+
+  cubeState = createSolvedState();
+  applyAlgToState(cubeState, invertAlg(target.alg));
+  hintMove = null;
+  if (quiz2Side) { targetYaw = -0.78; targetPitch = 0.48; }
+  renderQuizPanel();
+  updateHud();
+}
+
+function answerQuiz(id) {
+  if (quizAnswered || !quizCurrent) return;
+  quizAnswered = true;
+  quizTotal++;
+  const ok = id === quizCurrent.target.id;
+  if (ok) { quizCorrect++; quizStreak++; } else quizStreak = 0;
+  renderQuizPanel(id);
+  if (ok) toast('Chính xác! +1 Streak');
+}
+
+function renderQuizPanel(pickedId = null) {
+  document.getElementById('rightPanelLabel').textContent = 'NHẬN DIỆN TỐC ĐỘ';
+  document.getElementById('rightPanelTag').textContent = `STREAK ${quizStreak}`;
+  if (!quizCurrent) { nextQuiz(); return; }
+
+  const acc = quizTotal ? Math.round((quizCorrect / quizTotal) * 100) : 0;
+  const choices = quizCurrent.opts.map(o => {
+    let cls = '';
+    if (quizAnswered) {
+      if (o.id === quizCurrent.target.id) cls = 'correct';
+      else if (o.id === pickedId) cls = 'wrong';
+    }
+    return `<button class="quiz-choice ${cls}" ${quizAnswered ? 'disabled' : ''} onclick="answerQuiz('${o.id}')">
+      <span>${o.name}</span><span class="mono" style="font-size:10px;opacity:0.7;">${o.tag}</span>
+    </button>`;
+  }).join('');
+
+  document.getElementById('rightPanelBody').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-cell"><div class="stat-k">ĐÚNG</div><div class="stat-v" style="color:var(--ok);">${quizCorrect}</div></div>
+      <div class="stat-cell"><div class="stat-k">TỔNG</div><div class="stat-v">${quizTotal}</div></div>
+      <div class="stat-cell"><div class="stat-k">CHUỖI</div><div class="stat-v">${quizStreak}</div></div>
+      <div class="stat-cell"><div class="stat-k">TỶ LỆ</div><div class="stat-v">${acc}%</div></div>
+    </div>
+    <div class="section-box">
+      <div class="ctrl-row">
+        <span>Nhóm câu hỏi</span>
+        <select class="ctrl-select" onchange="quizPool=this.value;nextQuiz()">
+          <option value="pll" ${quizPool==='pll'?'selected':''}>PLL 21</option>
+          <option value="oll" ${quizPool==='oll'?'selected':''}>2-Look &amp; Full OLL</option>
+          <option value="f2l" ${quizPool==='f2l'?'selected':''}>F2L Tự nghiệm</option>
+          <option value="roux" ${quizPool==='roux'?'selected':''}>Roux CMLL</option>
+        </select>
+      </div>
+      <div style="font-size:12px;font-weight:600;margin:8px 0;">Đây là thế nào trên khối 3D?</div>
+      ${choices}
+      ${quizAnswered ? `
+        <div class="chunk-item" style="margin-top:8px;">
+          <div class="chunk-moves">${quizCurrent.target.alg}</div>
+          <div class="chunk-desc">${quizCurrent.target.rec}</div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="nextQuiz()">Câu tiếp theo</button>
+      ` : ''}
+    </div>
+  `;
+}
+
+/* ============================================================================
+   14. LIBRARY, SKINS DRAWER & TOP BAR CONTROLS
+   ============================================================================ */
+function renderLibrary() {
+  const q = (document.getElementById('libSearch').value || '').toLowerCase();
+  const f = document.getElementById('libFilter').value;
+  const list = ALL_CASES.filter(c => {
+    if (f !== 'all' && c.method !== f) return false;
+    return c.name.toLowerCase().includes(q) || c.alg.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q);
+  });
+  document.getElementById('libGrid').innerHTML = list.map(c => `
+    <div class="lib-card" onclick="selectCase('${c.id}', true)">
+      <div class="lib-card-top">
+        <div class="svg-frame" style="width:64px;height:64px;min-width:64px;">${renderDiagramSVG(c.alg, tuning.palette, 64)}</div>
+        <div style="min-width:0;">
+          <div style="font-weight:700;font-size:12px;">${c.name}</div>
+          <div style="margin-top:3px;display:flex;gap:4px;"><span class="tag">${c.method}</span><span class="tag accent">${c.tag}</span></div>
+        </div>
+      </div>
+      <div class="mono" style="font-size:11px;color:var(--ink-2);background:var(--surface-2);padding:4px 6px;border-radius:2px;">${c.alg}</div>
+    </div>`).join('');
+}
+
+function toggleNotationModal() {
+  setMode('learn');
+  toast('Nhấn trực tiếp các nút U, R, L, F, D, M, r, y bên dưới khối 3D để xem chiều quay!');
+}
+
+function renderSkinDrawer() {
+  const box = document.getElementById('skinStatsBox');
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:13px;">${tuning.name}</strong>
+      <span class="tag accent">${tuning.tag}</span>
+    </div>
+    <div class="spec-row"><span>Tốc độ</span><div class="spec-bar"><div class="spec-fill" style="width:${tuning.speed*10}%"></div></div><span class="mono">${tuning.speed}</span></div>
+    <div class="spec-row"><span>Ổn định</span><div class="spec-bar"><div class="spec-fill" style="width:${tuning.stability*10}%"></div></div><span class="mono">${tuning.stability}</span></div>
+    <div class="spec-row"><span>Lực nam châm</span><div class="spec-bar"><div class="spec-fill info" style="width:${tuning.magnet*10}%"></div></div><span class="mono">${tuning.magnet}</span></div>
+    <div class="spec-row" style="margin-bottom:0;"><span>Kiểm soát</span><div class="spec-bar"><div class="spec-fill accent" style="width:${tuning.control*10}%"></div></div><span class="mono">${tuning.control}</span></div>
+  `;
+
+  document.getElementById('slMag').value = tuning.magnet;
+  document.getElementById('valMag').textContent = tuning.magnet;
+  document.getElementById('slSpd').value = tuning.speed;
+  document.getElementById('valSpd').textContent = tuning.speed;
+  document.getElementById('selCore').value = tuning.coreType;
+  document.getElementById('selFinish').value = tuning.finish;
+  document.getElementById('selPalette').value = tuning.palette;
+  document.getElementById('pillName').textContent = tuning.name.split(' ').slice(0, 3).join(' ');
+  document.getElementById('pillDot').style.background = tuning.coreColor || '#D1381E';
+
+  document.getElementById('skinList').innerHTML = SKINS.map(s => `
+    <div class="skin-item ${s.id === activeSkinId ? 'active' : ''}" onclick="selectSkin('${s.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:12px;">${s.name}</strong>
+        <span class="tag">${s.tag}</span>
+      </div>
+      <div style="font-size:11px;color:var(--ink-2);">${s.desc}</div>
+    </div>`).join('');
+}
+
+function selectSkin(id) {
+  const s = SKINS.find(x => x.id === id);
+  if (!s) return;
+  activeSkinId = id;
+  tuning = { ...s };
+  renderSkinDrawer();
+  updateHud();
+  if (currentMode === 'learn') renderLearnPanel();
+  Sound.playTurn(tuning, true);
+  toast(`Đã lắp: ${s.name}`);
+}
+
+function updateCustomTuning() {
+  tuning.magnet = parseFloat(document.getElementById('slMag').value);
+  tuning.speed = parseFloat(document.getElementById('slSpd').value);
+  tuning.coreType = document.getElementById('selCore').value;
+  tuning.finish = document.getElementById('selFinish').value;
+  tuning.palette = document.getElementById('selPalette').value;
+  document.getElementById('valMag').textContent = tuning.magnet;
+  document.getElementById('valSpd').textContent = tuning.speed;
+  renderSkinDrawer();
+  updateHud();
+  if (currentMode === 'learn') renderLearnPanel();
+}
+
+function toggleDrawer(open) {
+  document.getElementById('drawerBackdrop').classList.toggle('open', open);
+  document.getElementById('hardwareDrawer').classList.toggle('open', open);
+  if (open) renderSkinDrawer();
+}
+
+function toggleXray() {
+  xrayMode = !xrayMode;
+  document.getElementById('btnXray').classList.toggle('btn-info-active', xrayMode);
+  document.getElementById('btnXrayDrawer').textContent = xrayMode ? 'Đang bật' : 'Tắt';
+  toast(xrayMode ? 'Đã bật chế độ X-Ray Lõi Nam Châm' : 'Đã tắt X-Ray');
+}
+
+function toggleMask() {
+  maskMode = !maskMode;
+  document.getElementById('btnMask').classList.toggle('btn-active', maskMode);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  Sound.enabled = soundEnabled;
+  document.getElementById('btnSound').style.opacity = soundEnabled ? '1' : '0.45';
+  toast(soundEnabled ? 'Đã bật âm thanh cơ khí' : 'Đã tắt âm thanh');
+}
+
+function toggleTheme() {
+  theme = theme === 'light' ? 'dark' : 'light';
+  if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+  else document.documentElement.removeAttribute('data-theme');
+  saveStorage();
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  document.getElementById('libraryOverlay').classList.toggle('open', mode === 'library');
+  if (mode === 'learn') renderLearnPanel();
+  else if (mode === 'timer') renderTimerPanel();
+  else if (mode === 'quiz') renderQuizPanel();
+  else if (mode === 'library') renderLibrary();
+}
+
+/* ============================================================================
+   15. BOOTSTRAP
+   ============================================================================ */
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('load', () => {
+  loadStorage();
+  resizeCanvas();
+  renderMethodTree();
+  renderSkinDrawer();
+  selectCase('f2l_i1', true);
+  setMode('learn');
+  updateHud();
+  animationLoop();
+});
+</script>
+</body>
+</html>
